@@ -52,3 +52,10 @@ social-status:
     earned-money-release: true
     quest-release: true
     rebellion-events: true
+
+combat:
+  enabled-by-default: false
+  detection-range: 18
+  tick-interval: 10
+  attack-players: false
+  # Solo monstruos hostiles vanilla; los jugadores nunca son objetivos automáticos.
