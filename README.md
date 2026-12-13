@@ -2,6 +2,29 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
+## v0.7.0 — Posicionamiento táctico y formaciones de batalla
+- Formaciones configurables por unidad: línea, columna, cuña y círculo defensivo.
+- La formación elegida se guarda en el archivo YAML de la unidad y sobrevive reinicios.
+- Al desplegar, cada miembro recibe un destino individual calculado desde la posición y orientación del comandante.
+- Distribución por especialización: arqueros, ballesteros y magos de guerra se colocan detrás; sanadores e intendencia en retaguardia; exploradores avanzan; caballería y caballeros reciben separación lateral.
+- Las unidades subordinadas se incluyen al desplegar una formación.
+- El movimiento usa el pathfinder de Paper y las órdenes GUARD ya existentes; no crea tareas por NPC ni bucles de alta frecuencia.
+
+### Comando táctico
+```
+/aenpc tactics <uuid_unidad> <linea|columna|cuña|circulo>
+```
+Ejemplo: colócate en el punto donde quieres formar la unidad, mira hacia el frente y ejecuta:
+```
+/aenpc tactics UUID linea
+/aenpc tactics UUID columna
+/aenpc tactics UUID cuña
+/aenpc tactics UUID circulo
+```
+La orientación de tu mirada define el frente de la formación.
+
+**Límite de esta entrega:** esto implementa despliegue y posicionamiento coordinado, no combate completo. Todavía no hay selección automática de enemigos, daño, habilidades, moral, bajas, cobertura, animaciones ni IA táctica autónoma. Los NPC deben estar materializados y disponer de camino navegable para alcanzar sus posiciones.
+
 ## v0.6.0 — Especializaciones militares
 - Cada NPC puede tener una especialización militar independiente de su profesión civil y de su rango militar.
 - Catálogo: infantería, lanceros, espadachines, escuderos, arqueros, ballesteros, caballería, caballeros, magos de guerra, sanadores, exploradores, infiltradores, ingenieros, operadores de asedio, domadores, guardias, guardia real, comandantes e intendencia.
@@ -14,13 +37,6 @@ Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 /aenpc role <uuid_npc> <especializacion>
 /aenpc role-list
 /aenpc info <uuid_npc>
-```
-Ejemplos:
-```
-/aenpc role UUID arquero
-/aenpc role UUID mago_de_guerra
-/aenpc role UUID guardia_real
-/aenpc role UUID intendente
 ```
 
 ## v0.5.0 — Organización militar
@@ -78,5 +94,4 @@ Rangos mínimos de liderazgo:
 - v0.2.0: perfiles persistentes, entidades aldeano vinculadas por UUID y rangos separados.
 - Citizens está declarado como soft-dependencia, pero su API aún no está integrada.
 - Las entidades actuales son aldeanos Bukkit/Paper genéricos.
-- Todavía no hay combate táctico, formaciones de movimiento coordinado, IA de batalla, economía, contratos, producción profesional, familias ni autonomía avanzada.
-- Las órdenes colectivas envían órdenes individuales a cada NPC; aún no ejecutan tácticas de escuadrón ni posiciones de formación.
+- No se implementan aún combate real, IA de batalla autónoma, daño, contratos, producción profesional, familias ni autonomía avanzada.
