@@ -81,7 +81,7 @@ public final class TerritoryAiService {
         int attackers = 0;
         int defenders = 0;
         for (NpcProfile profile : npcs.all()) {
-            Entity entity = entities.findEntity(profile);
+            Entity entity = entities.findEntity(profile).orElse(null);
             if (!(entity instanceof LivingEntity living) || !entity.getWorld().equals(world)) continue;
             if (living.getLocation().distanceSquared(center) > radius * radius) continue;
             if (profile.getFaction().equalsIgnoreCase(campaign.getAttackingFaction())) attackers++;
@@ -125,7 +125,7 @@ public final class TerritoryAiService {
         for (UUID npcId : unit.getMembers()) {
             NpcProfile profile = npcs.find(npcId).orElse(null);
             if (profile == null || !profile.getFaction().equalsIgnoreCase(campaign.getDefendingFaction())) continue;
-            Entity entity = entities.findEntity(profile);
+            Entity entity = entities.findEntity(profile).orElse(null);
             if (!(entity instanceof Mob mob)) continue;
             LivingEntity enemy = nearestEnemy(mob, campaign, radius + 24.0);
             if (enemy != null) {
@@ -148,7 +148,7 @@ public final class TerritoryAiService {
         LivingEntity selected = null;
         for (NpcProfile profile : npcs.all()) {
             if (!profile.getFaction().equalsIgnoreCase(campaign.getAttackingFaction())) continue;
-            Entity entity = entities.findEntity(profile);
+            Entity entity = entities.findEntity(profile).orElse(null);
             if (!(entity instanceof LivingEntity living) || living.equals(mob) || !living.getWorld().equals(mob.getWorld())) continue;
             double distance = living.getLocation().distanceSquared(mob.getLocation());
             if (distance < best) {
