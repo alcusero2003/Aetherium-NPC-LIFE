@@ -23,6 +23,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private com.aetherium.npc.service.NpcCombatService combatService;
     private MilitaryCampaignRepository campaignRepository;
     private MilitaryCampaignService campaignService;
+    private com.aetherium.npc.service.TerritoryAiService territoryAiService;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -44,10 +45,12 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         militaryUnitService = new MilitaryUnitService(militaryUnitRepository, npcRepository, orderService);
         combatService = new com.aetherium.npc.service.NpcCombatService(this, militaryUnitService, npcRepository, npcEntityService);
         campaignService = new MilitaryCampaignService(campaignRepository);
+        territoryAiService = new com.aetherium.npc.service.TerritoryAiService(this, campaignService, militaryUnitService, npcRepository, npcEntityService);
         Objects.requireNonNull(getCommand("aenpc")).setExecutor(
                 new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService));
         orderService.start();
         combatService.start();
+        territoryAiService.start();
         getLogger().info("AETHERIUM NPC LIFE v" + getPluginMeta().getVersion()
                 + " habilitado. Perfiles: " + npcRepository.size()
                 + " | unidades militares: " + militaryUnitRepository.all().size()
@@ -57,6 +60,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     @Override public void onDisable() {
         if (orderService != null) orderService.stop();
         if (combatService != null) combatService.stop();
+        if (territoryAiService != null) territoryAiService.stop();
         try {
             if (npcRepository != null) npcRepository.save();
             if (militaryUnitRepository != null) militaryUnitRepository.save();
