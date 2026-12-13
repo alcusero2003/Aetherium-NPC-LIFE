@@ -2,6 +2,29 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
+## v1.2.0 — Campañas militares y objetivos estratégicos
+- Campañas persistentes entre dos facciones, con UUID propio y estados **En curso**, **Tregua** y **Finalizada**.
+- Objetivos estratégicos con identificador, nombre, mundo y coordenadas guardados en YAML.
+- Registro de objetivos desde la ubicación del administrador dentro del juego.
+- Control de objetivo asignable a una de las dos facciones participantes.
+- Listado e inspección de campañas y sus objetivos.
+- Los datos se cargan al iniciar y se guardan al cambiar campañas y al apagar el plugin.
+- Una campaña finalizada queda cerrada; no se puede reabrir accidentalmente.
+
+### Comandos de campaña
+```
+/aenpc campaign create <nombre> <faccion_atacante> <faccion_defensora>
+/aenpc campaign list
+/aenpc campaign info <uuid>
+/aenpc campaign objective-add <uuid> <id> <nombre>
+/aenpc campaign control <uuid> <id_objetivo> <faccion>
+/aenpc campaign truce <uuid>
+/aenpc campaign resume <uuid>
+/aenpc campaign end <uuid>
+```
+
+**Límites de esta etapa:** el control de objetivos se asigna manualmente por administración; todavía no hay captura automática, fronteras, asedios físicos, daño a estructuras, economía de guerra, moral, bajas ni combate entre NPC de facciones rivales. El combate automático existente sigue limitado a monstruos hostiles, no a jugadores ni a NPC de otras facciones.
+
 ## v1.1.0 — Apoyo de retaguardia y operadores de asedio
 - **Operador de asedio:** pasa a ser una especialización de ataque a distancia de largo alcance (hasta 24 bloques), con proyectil más lento, mayor daño y cadencia más pausada. Es una conducta de combate con proyectil Bukkit; todavía no representa una catapulta, balista ni máquina de asedio construible.
 - **Ingeniero militar:** permanece cerca de su comandante, prioriza amenazas próximas a él y presta defensa local en vez de perseguir enemigos por todo el campo.
