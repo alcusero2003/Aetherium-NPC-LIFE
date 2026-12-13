@@ -2,6 +2,25 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
+## v0.9.0 — Coordinación táctica de escuadrones
+- La orden de batalla se guarda en cada unidad y se hereda a todas sus unidades subordinadas.
+- El comandante asignado determina el objetivo hostil compartido de su unidad; si no está disponible, se usa un miembro activo como referencia.
+- **Asalto:** la unidad se activa y coordina su avance contra monstruos hostiles cercanos.
+- **Mantener posición:** los miembros solo atacan amenazas que se aproximan a su posición defensiva.
+- **Retirada:** los NPC dejan de atacar y usan el pathfinder para alejarse de monstruos cercanos.
+- Los sanadores de campaña priorizan aliados heridos de su propia formación y recuperan una pequeña cantidad de salud con enfriamiento.
+- Las órdenes de batalla y el estado de combate se guardan en YAML. Las unidades creadas antes de v0.9.0 cargan con orden de asalto por defecto.
+- El combate automático continúa excluyendo jugadores como objetivos.
+
+### Comando de comandante
+```
+/aenpc battle <uuid_unidad> <asalto|mantener|retirada>
+/aenpc combat <uuid_unidad> <activar|desactivar>
+```
+El comando se aplica a la unidad indicada y a toda su jerarquía subordinada. Para una retirada, los NPC necesitan tener entidad materializada y una ruta navegable.
+
+**Límites de esta entrega:** la coordinación comparte el objetivo por unidad, pero todavía no hay batallas entre ejércitos, captura de territorios, moral, bajas estratégicas, cobertura real, habilidades mágicas, animaciones ni simulación fuera de los chunks cargados. La curación es básica y no sustituye un sistema de magia/sanación definitivo.
+
 ## v0.8.0 — Combate táctico básico por unidades
 - Activación y desactivación persistente del estado de combate por unidad, incluyendo sus subordinadas.
 - Los NPC activos detectan monstruos hostiles cercanos en un radio de 18 bloques y usan el pathfinder de Paper para acercarse.
