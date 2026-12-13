@@ -104,14 +104,15 @@ public final class NpcCombatService {
             }
             if (!profile.isCombatEnabled() || !unit.isCombatEnabled()) continue;
 
+            MilitaryRole role = profile.getMilitaryRole();
             Monster target = coordinatedTargets.computeIfAbsent(unit.getId(), ignored -> findUnitTarget(unit, mob));
+            double holdRange = isRanged(role) ? 16.0 : 7.0;
             if (unit.getBattleOrder() == MilitaryBattleOrder.HOLD && target != null
                     && (target.getWorld() != mob.getWorld()
-                    || mob.getLocation().distanceSquared(target.getLocation()) > 7.0 * 7.0)) {
+                    || mob.getLocation().distanceSquared(target.getLocation()) > holdRange * holdRange)) {
                 target = null;
             }
 
-            MilitaryRole role = profile.getMilitaryRole();
             if (role == MilitaryRole.HEALER) {
                 supportWounded(unit, mob, now);
             } else if (isBodyguard(role)) {
