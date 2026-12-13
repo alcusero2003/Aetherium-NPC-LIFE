@@ -16,6 +16,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -77,119 +78,84 @@ public final class TerritoryAiService {
         if (world == null) return;
         Location center = new Location(world, objective.getX(), objective.getY(), objective.getZ());
         double radius = objective.getRadius();
-        double radiusSquared = radius * radius;
-
-        int attackerCount = 0;
-        int defenderCount = 0;
+        int attackers = 0;
+        int defenders = 0;
         for (NpcProfile profile : npcs.all()) {
-            if (profile.getEntityId() == null || !campaign.isParticipant(profile.getFaction())) continue;
-            Entity entity = entities.findEntity(profile).orElse(null);
-            if (!(entity instanceof LivingEntity living) || !living.isValid() || living.isDead()
-                    || living.getWorld() != world) continue;
-            if (living.getLocation().distanceSquared(center) > radiusSquared) continue;
-            if (profile.getFaction().equalsIgnoreCase(campaign.getAttackingFaction())) attackerCount++;
-            else if (profile.getFaction().equalsIgnoreCase(campaign.getDefendingFaction())) defenderCount++;
+            Entity entity = entities.findEntity(profile);
+            if (!(entity instanceof LivingEntity living) || !entity.getWorld().equals(world)) continue;
+            if (living.getLocation().distanceSquared(center) > radius * radius) continue;
+            if (profile.getFaction().equalsIgnoreCase(campaign.getAttackingFaction())) attackers++;
+            else if (profile.getFaction().equalsIgnoreCase(campaign.getDefendingFaction())) defenders++;
         }
 
-        defendWithGarrison(campaign, objective, center, radius);
-
-        String key = campaign.getId() + ":" + objective.getId();
-        if (attackerCount > 0 && defenderCount == 0) {
-            captureAfterHold(key, campaign, objective, campaign.getAttackingFaction());
-        } else if (defenderCount > 0 && attackerCount == 0) {
-            captureAfterHold(key, campaign, objective, campaign.getDefendingFaction());
-        } else {
-            uncontestedSince.remove(key);
-        }
-    }
-
-    private void captureAfterHold(String key, MilitaryCampaign campaign, WarObjective objective, String faction) {
-        if (objective.getControlledBy().equalsIgnoreCase(faction)) {
-            uncontestedSince.remove(key);
-            return;
-        }
-        long now = System.currentTimeMillis();
-        long since = uncontestedSince.computeIfAbsent(key, ignored -> now);
-        long holdMillis = Math.max(5L, plugin.getConfig().getLong("territory-ai.capture-seconds", 20L)) * 1000L;
-        if (now - since < holdMillis) return;
-        if (campaigns.setController(campaign.getId(), objective.getId(), faction)) {
-            try {
+        if (attackers > 0 && defenders == 0) {
+            long now = System.currentTimeMillis();
+            String key = campaign.getId() + ":" + objective.getId();
+            long since = uncontestedSince.computeIfAbsent(key, ignored -> now);
+            long captureMillis = Math.max(1L, plugin.getConfig().getLong("territory-ai.capture-seconds", 20L)) * 1000L;
+            if (now - since >= captureMillis && !campaign.getAttackingFaction().equalsIgnoreCase(objective.getControlledBy())) {
+                campaigns.setController(campaign.getId(), objective.getId(), campaign.getAttackingFaction());
                 campaigns.save();
-                plugin.getLogger().info("Objetivo territorial " + objective.getName() + " capturado por " + faction);
-            } catch (Exception ex) {
-                plugin.getLogger().severe("No se pudo guardar la captura territorial: " + ex.getMessage());
+                uncontestedSince.remove(key);
             }
+        } else if (defenders > 0 && attackers == 0) {
+            long now = System.currentTimeMillis();
+            String key = campaign.getId() + ":" + objective.getId();
+            long since = uncontestedSince.computeIfAbsent(key, ignored -> now);
+            long captureMillis = Math.max(1L, plugin.getConfig().getLong("territory-ai.capture-seconds", 20L)) * 1000L;
+            if (now - since >= captureMillis && !campaign.getDefendingFaction().equalsIgnoreCase(objective.getControlledBy())) {
+                campaigns.setController(campaign.getId(), objective.getId(), campaign.getDefendingFaction());
+                campaigns.save();
+                uncontestedSince.remove(key);
+            }
+        } else {
+            uncontestedSince.remove(campaign.getId() + ":" + objective.getId());
         }
-        uncontestedSince.remove(key);
+
+        UUID garrisonId = objective.getGarrisonUnitId();
+        if (garrisonId == null) return;
+        MilitaryUnit garrison = military.find(garrisonId).orElse(null);
+        if (garrison == null) return;
+        defendGarrison(garrison, center, radius, campaign);
     }
 
-    private void defendWithGarrison(MilitaryCampaign campaign, WarObjective objective, Location center, double radius) {
-        UUID unitId = objective.getGarrisonUnitId();
-        if (unitId == null) return;
-        MilitaryUnit unit = military.find(unitId).orElse(null);
-        if (unit == null) return;
-
+    private void defendGarrison(MilitaryUnit unit, Location center, double radius, MilitaryCampaign campaign) {
         int index = 0;
-        for (UUID memberId : military.allMembers(unitId)) {
-            NpcProfile profile = npcs.find(memberId).orElse(null);
-            if (profile == null || profile.getEntityId() == null) continue;
-            Entity entity = entities.findEntity(profile).orElse(null);
-            if (!(entity instanceof Mob guard) || !guard.isValid() || guard.isDead()
-                    || guard.getWorld() != center.getWorld()) continue;
-
-            NpcProfile targetProfile = nearestEnemy(campaign, profile, guard, radius);
-            if (targetProfile != null) {
-                Entity targetEntity = entities.findEntity(targetProfile).orElse(null);
-                if (targetEntity instanceof LivingEntity target && target.isValid() && !target.isDead()) {
-                    double distance = guard.getLocation().distanceSquared(target.getLocation());
-                    if (distance > 2.8 * 2.8) {
-                        guard.getPathfinder().moveTo(target.getLocation(), 1.05);
-                    } else {
-                        guard.getPathfinder().stopPathfinding();
-                        target.damage(3.0, guard);
-                    }
-                    continue;
-                }
-            }
-
-            Location post = guardPost(center, radius, index++);
-            if (guard.getLocation().distanceSquared(post) > 3.0 * 3.0) {
-                guard.getPathfinder().moveTo(post, 0.9);
+        int size = Math.max(1, unit.getMembers().size());
+        for (UUID npcId : unit.getMembers()) {
+            NpcProfile profile = npcs.find(npcId).orElse(null);
+            if (profile == null || !profile.getFaction().equalsIgnoreCase(campaign.getDefendingFaction())) continue;
+            Entity entity = entities.findEntity(profile);
+            if (!(entity instanceof Mob mob)) continue;
+            LivingEntity enemy = nearestEnemy(mob, campaign, radius + 24.0);
+            if (enemy != null) {
+                mob.getPathfinder().moveTo(enemy, 1.15);
+                if (mob.getLocation().distanceSquared(enemy.getLocation()) <= 3.5 * 3.5) mob.attack(enemy);
             } else {
-                guard.getPathfinder().stopPathfinding();
+                double angle = (Math.PI * 2.0 * index) / size;
+                double ring = Math.min( Math.max(4.0, radius * 0.55), 18.0);
+                Location post = center.clone().add(Math.cos(angle) * ring, 0, Math.sin(angle) * ring);
+                post.setY(center.getWorld().getHighestBlockYAt(post) + 1);
+                if (mob.getLocation().distanceSquared(post) > 2.25) mob.getPathfinder().moveTo(post, 0.9);
+                else mob.getPathfinder().stopPathfinding();
             }
+            index++;
         }
     }
 
-    private NpcProfile nearestEnemy(MilitaryCampaign campaign, NpcProfile guardProfile, Mob guard, double territoryRadius) {
-        NpcProfile nearest = null;
-        double best = Math.min(territoryRadius * territoryRadius, 18.0 * 18.0);
-        Location origin = guard.getLocation();
-        for (NpcProfile candidate : npcs.all()) {
-            if (candidate.getId().equals(guardProfile.getId())
-                    || candidate.getFaction().equalsIgnoreCase(guardProfile.getFaction())
-                    || !campaign.isParticipant(candidate.getFaction())
-                    || candidate.getFaction().equalsIgnoreCase(guardProfile.getFaction())
-                    || candidate.getEntityId() == null) continue;
-            Entity entity = entities.findEntity(candidate).orElse(null);
-            if (!(entity instanceof LivingEntity living) || !living.isValid() || living.isDead()
-                    || living.getWorld() != guard.getWorld()) continue;
-            double distance = origin.distanceSquared(living.getLocation());
+    private LivingEntity nearestEnemy(Mob mob, MilitaryCampaign campaign, double range) {
+        double best = range * range;
+        LivingEntity selected = null;
+        for (NpcProfile profile : npcs.all()) {
+            if (!profile.getFaction().equalsIgnoreCase(campaign.getAttackingFaction())) continue;
+            Entity entity = entities.findEntity(profile);
+            if (!(entity instanceof LivingEntity living) || living.equals(mob) || !living.getWorld().equals(mob.getWorld())) continue;
+            double distance = living.getLocation().distanceSquared(mob.getLocation());
             if (distance < best) {
                 best = distance;
-                nearest = candidate;
+                selected = living;
             }
         }
-        return nearest;
-    }
-
-    private Location guardPost(Location center, double territoryRadius, int index) {
-        int slot = index % 8;
-        double angle = (Math.PI * 2.0 * slot) / 8.0;
-        double ring = Math.min(territoryRadius * 0.55, 10.0 + (index / 8) * 3.0);
-        Vector offset = new Vector(Math.cos(angle) * ring, 0, Math.sin(angle) * ring);
-        Location post = center.clone().add(offset);
-        post.setY(center.getWorld().getHighestBlockYAt(post.getBlockX(), post.getBlockZ()) + 1.0);
-        return post;
+        return selected;
     }
 }
