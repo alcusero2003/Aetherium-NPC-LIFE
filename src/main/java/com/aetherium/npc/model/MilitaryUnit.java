@@ -13,7 +13,7 @@ public final class MilitaryUnit {
     private UUID leaderId;
     private BattleFormation battleFormation = BattleFormation.LINE;
     private MilitaryBattleOrder battleOrder = MilitaryBattleOrder.ASSAULT;
-    private boolean combatEnabled;
+    private boolean combatEnabled;\n    private boolean strategicAiEnabled;
 
     public MilitaryUnit(UUID id, String name, MilitaryUnitType type, UUID parentId) {
         this.id = id; this.name = name; this.type = type; this.parentId = parentId;
@@ -26,7 +26,7 @@ public final class MilitaryUnit {
     public UUID getLeaderId() { return leaderId; }
     public BattleFormation getBattleFormation() { return battleFormation; }
     public MilitaryBattleOrder getBattleOrder() { return battleOrder; }
-    public boolean isCombatEnabled() { return combatEnabled; }
+    public boolean isCombatEnabled() { return combatEnabled; }\n    public boolean isStrategicAiEnabled() { return strategicAiEnabled; }\n    public void setStrategicAiEnabled(boolean enabled) { this.strategicAiEnabled = enabled; }
     public void setCombatEnabled(boolean enabled) { this.combatEnabled = enabled; }
     public void setBattleFormation(BattleFormation formation) { this.battleFormation = formation == null ? BattleFormation.LINE : formation; }
     public void setBattleOrder(MilitaryBattleOrder order) { this.battleOrder = order == null ? MilitaryBattleOrder.ASSAULT : order; }
