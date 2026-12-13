@@ -16,6 +16,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -73,6 +74,14 @@ public final class TerritoryAiService {
         cursor = 0;
     }
 
+    private void saveCampaignsSafely() {
+        try {
+            campaigns.save();
+        } catch (IOException exception) {
+            plugin.getLogger().severe("No se pudieron guardar los cambios territoriales: " + exception.getMessage());
+        }
+    }
+
     private void processObjective(MilitaryCampaign campaign, WarObjective objective) {
         World world = Bukkit.getWorld(objective.getWorld());
         if (world == null) return;
@@ -95,7 +104,7 @@ public final class TerritoryAiService {
             long captureMillis = Math.max(1L, plugin.getConfig().getLong("territory-ai.capture-seconds", 20L)) * 1000L;
             if (now - since >= captureMillis && !campaign.getAttackingFaction().equalsIgnoreCase(objective.getControlledBy())) {
                 campaigns.setController(campaign.getId(), objective.getId(), campaign.getAttackingFaction());
-                campaigns.save();
+                saveCampaignsSafely();
                 uncontestedSince.remove(key);
             }
         } else if (defenders > 0 && attackers == 0) {
@@ -105,7 +114,7 @@ public final class TerritoryAiService {
             long captureMillis = Math.max(1L, plugin.getConfig().getLong("territory-ai.capture-seconds", 20L)) * 1000L;
             if (now - since >= captureMillis && !campaign.getDefendingFaction().equalsIgnoreCase(objective.getControlledBy())) {
                 campaigns.setController(campaign.getId(), objective.getId(), campaign.getDefendingFaction());
-                campaigns.save();
+                saveCampaignsSafely();
                 uncontestedSince.remove(key);
             }
         } else {
