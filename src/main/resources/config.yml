@@ -59,3 +59,11 @@ combat:
   tick-interval: 10
   attack-players: false
   # Solo monstruos hostiles vanilla; los jugadores nunca son objetivos automáticos.
+
+territory-ai:
+  enabled: true
+  tick-interval: 40
+  max-objectives-per-cycle: 12
+  capture-seconds: 20
+  # Solo NPC registrados de las facciones participantes pueden disputar objetivos.
+  # La IA solo procesa entidades cargadas y no ataca jugadores.
