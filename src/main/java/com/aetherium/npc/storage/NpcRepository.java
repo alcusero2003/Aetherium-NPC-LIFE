@@ -50,6 +50,12 @@ public final class NpcRepository {
                 profile.setMilitaryExperience(yaml.getLong("military-experience", 0L));
                 profile.setReleased(yaml.getBoolean("released", true));
                 profile.setCreatedAt(yaml.getLong("created-at", System.currentTimeMillis()));
+                String entityId = yaml.getString("entity-id");
+                if (entityId != null && !entityId.isBlank()) profile.setEntityId(UUID.fromString(entityId));
+                profile.setWorldName(yaml.getString("world"));
+                profile.setX(yaml.getDouble("x"));
+                profile.setY(yaml.getDouble("y"));
+                profile.setZ(yaml.getDouble("z"));
                 profiles.put(id, profile);
             } catch (IllegalArgumentException exception) {
                 plugin.getLogger().warning("Se omitió el archivo NPC inválido: " + file.getName());
@@ -78,6 +84,11 @@ public final class NpcRepository {
             yaml.set("military-experience", profile.getMilitaryExperience());
             yaml.set("released", profile.isReleased());
             yaml.set("created-at", profile.getCreatedAt());
+            yaml.set("entity-id", profile.getEntityId() == null ? null : profile.getEntityId().toString());
+            yaml.set("world", profile.getWorldName());
+            yaml.set("x", profile.getX());
+            yaml.set("y", profile.getY());
+            yaml.set("z", profile.getZ());
             yaml.save(new File(folder, profile.getId() + ".yml"));
         }
     }
