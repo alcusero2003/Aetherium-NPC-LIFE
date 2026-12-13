@@ -2,121 +2,82 @@ package com.aetherium.npc.storage;
 
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.NpcProfile;
-import com.aetherium.npc.model.Profession;
 import com.aetherium.npc.model.NpcOrderType;
+import com.aetherium.npc.model.NpcRoutePoint;
+import com.aetherium.npc.model.Profession;
 import org.bukkit.configuration.file.YamlConfiguration;
-
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 public final class NpcRepository {
     private final AetheriumNpcPlugin plugin;
-    private final Map<UUID, NpcProfile> profiles = new LinkedHashMap<>();
+    private final Map<UUID,NpcProfile> profiles = new LinkedHashMap<>();
     private final File folder;
-
-    public NpcRepository(AetheriumNpcPlugin plugin) {
-        this.plugin = plugin;
-        this.folder = new File(plugin.getDataFolder(), "npcs");
-    }
+    public NpcRepository(AetheriumNpcPlugin plugin){this.plugin=plugin;folder=new File(plugin.getDataFolder(),"npcs");}
 
     public void load() throws IOException {
-        if (!folder.exists() && !folder.mkdirs()) {
-            throw new IOException("No se pudo crear " + folder.getAbsolutePath());
-        }
-        File[] files = folder.listFiles((dir, name) -> name.endsWith(".yml"));
-        if (files == null) return;
-
-        for (File file : files) {
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-            try {
-                UUID id = UUID.fromString(yaml.getString("id", file.getName().replace(".yml", "")));
-                Profession profession = Profession.parse(yaml.getString("profession", "NONE"))
-                        .orElse(Profession.NONE);
-                NpcProfile profile = new NpcProfile(id, yaml.getString("name", "NPC"), profession);
-                profile.setProfessionalRank(yaml.getString("professional-rank", "APRENDIZ"));
-                profile.setMilitaryRank(yaml.getString("military-rank", "SIN_RANGO"));
-                profile.setQualityRank(yaml.getString("quality-rank", "F"));
-                profile.setSocialStatus(yaml.getString("social-status", "LIBRE"));
-                profile.setFaction(yaml.getString("faction", "NINGUNA"));
-                profile.setUnit(yaml.getString("unit", "NINGUNA"));
-                String owner = yaml.getString("owner-id");
-                if (owner != null && !owner.isBlank()) profile.setOwnerId(UUID.fromString(owner));
-                profile.setLoyalty(yaml.getDouble("loyalty", 50.0));
-                profile.setProfessionExperience(yaml.getLong("profession-experience", 0L));
-                profile.setMilitaryExperience(yaml.getLong("military-experience", 0L));
-                profile.setReleased(yaml.getBoolean("released", true));
-                profile.setCreatedAt(yaml.getLong("created-at", System.currentTimeMillis()));
-                String entityId = yaml.getString("entity-id");
-                if (entityId != null && !entityId.isBlank()) profile.setEntityId(UUID.fromString(entityId));
-                profile.setWorldName(yaml.getString("world"));
-                profile.setX(yaml.getDouble("x"));
-                profile.setY(yaml.getDouble("y"));
-                profile.setZ(yaml.getDouble("z"));
-                profile.setOrderType(NpcOrderType.valueOf(yaml.getString("order.type", "IDLE")));
-                profile.setOrderWorld(yaml.getString("order.world"));
-                profile.setOrderX(yaml.getDouble("order.x"));
-                profile.setOrderY(yaml.getDouble("order.y"));
-                profile.setOrderZ(yaml.getDouble("order.z"));
-                profiles.put(id, profile);
-            } catch (IllegalArgumentException exception) {
-                plugin.getLogger().warning("Se omitió el archivo NPC inválido: " + file.getName());
-            }
+        if(!folder.exists()&&!folder.mkdirs())throw new IOException("No se pudo crear "+folder.getAbsolutePath());
+        File[] files=folder.listFiles((dir,name)->name.endsWith(".yml"));
+        if(files==null)return;
+        for(File file:files){
+            YamlConfiguration y=YamlConfiguration.loadConfiguration(file);
+            try{
+                UUID id=UUID.fromString(y.getString("id",file.getName().replace(".yml","")));
+                Profession profession=Profession.parse(y.getString("profession","NONE")).orElse(Profession.NONE);
+                NpcProfile p=new NpcProfile(id,y.getString("name","NPC"),profession);
+                p.setProfessionalRank(y.getString("professional-rank","APRENDIZ"));
+                p.setMilitaryRank(y.getString("military-rank","SIN_RANGO"));p.setQualityRank(y.getString("quality-rank","F"));
+                p.setSocialStatus(y.getString("social-status","LIBRE"));p.setFaction(y.getString("faction","NINGUNA"));p.setUnit(y.getString("unit","NINGUNA"));
+                String owner=y.getString("owner-id");if(owner!=null&&!owner.isBlank())p.setOwnerId(UUID.fromString(owner));
+                p.setLoyalty(y.getDouble("loyalty",50));p.setProfessionExperience(y.getLong("profession-experience",0));
+                p.setMilitaryExperience(y.getLong("military-experience",0));p.setReleased(y.getBoolean("released",true));
+                p.setCreatedAt(y.getLong("created-at",System.currentTimeMillis()));
+                String entity=y.getString("entity-id");if(entity!=null&&!entity.isBlank())p.setEntityId(UUID.fromString(entity));
+                p.setWorldName(y.getString("world"));p.setX(y.getDouble("x"));p.setY(y.getDouble("y"));p.setZ(y.getDouble("z"));
+                p.setOrderType(NpcOrderType.valueOf(y.getString("order.type","IDLE")));
+                p.setOrderWorld(y.getString("order.world"));p.setOrderX(y.getDouble("order.x"));p.setOrderY(y.getDouble("order.y"));p.setOrderZ(y.getDouble("order.z"));
+                List<NpcRoutePoint> points=new ArrayList<>();
+                for(Map<?,?> point:y.getMapList("route.points")){
+                    Object w=point.get("world"),x=point.get("x"),yy=point.get("y"),z=point.get("z");
+                    if(w instanceof String world&&x instanceof Number nx&&yy instanceof Number ny&&z instanceof Number nz)
+                        points.add(new NpcRoutePoint(world,nx.doubleValue(),ny.doubleValue(),nz.doubleValue()));
+                }
+                p.setRoutePoints(points);p.setRouteIndex(y.getInt("route.index",0));profiles.put(id,p);
+            }catch(IllegalArgumentException ex){plugin.getLogger().warning("Se omitió el archivo NPC inválido: "+file.getName());}
         }
     }
 
     public void save() throws IOException {
-        if (!folder.exists() && !folder.mkdirs()) {
-            throw new IOException("No se pudo crear " + folder.getAbsolutePath());
-        }
-        for (NpcProfile profile : profiles.values()) {
-            YamlConfiguration yaml = new YamlConfiguration();
-            yaml.set("id", profile.getId().toString());
-            yaml.set("name", profile.getName());
-            yaml.set("profession", profile.getProfession().name());
-            yaml.set("professional-rank", profile.getProfessionalRank());
-            yaml.set("military-rank", profile.getMilitaryRank());
-            yaml.set("quality-rank", profile.getQualityRank());
-            yaml.set("social-status", profile.getSocialStatus());
-            yaml.set("faction", profile.getFaction());
-            yaml.set("unit", profile.getUnit());
-            yaml.set("owner-id", profile.getOwnerId() == null ? null : profile.getOwnerId().toString());
-            yaml.set("loyalty", profile.getLoyalty());
-            yaml.set("profession-experience", profile.getProfessionExperience());
-            yaml.set("military-experience", profile.getMilitaryExperience());
-            yaml.set("released", profile.isReleased());
-            yaml.set("created-at", profile.getCreatedAt());
-            yaml.set("entity-id", profile.getEntityId() == null ? null : profile.getEntityId().toString());
-            yaml.set("world", profile.getWorldName());
-            yaml.set("x", profile.getX());
-            yaml.set("y", profile.getY());
-            yaml.set("z", profile.getZ());
-            yaml.set("order.type", profile.getOrderType().name());
-            yaml.set("order.world", profile.getOrderWorld());
-            yaml.set("order.x", profile.getOrderX());
-            yaml.set("order.y", profile.getOrderY());
-            yaml.set("order.z", profile.getOrderZ());
-            yaml.save(new File(folder, profile.getId() + ".yml"));
+        if(!folder.exists()&&!folder.mkdirs())throw new IOException("No se pudo crear "+folder.getAbsolutePath());
+        for(NpcProfile p:profiles.values()){
+            YamlConfiguration y=new YamlConfiguration();
+            y.set("id",p.getId().toString());y.set("name",p.getName());y.set("profession",p.getProfession().name());
+            y.set("professional-rank",p.getProfessionalRank());y.set("military-rank",p.getMilitaryRank());y.set("quality-rank",p.getQualityRank());
+            y.set("social-status",p.getSocialStatus());y.set("faction",p.getFaction());y.set("unit",p.getUnit());
+            y.set("owner-id",p.getOwnerId()==null?null:p.getOwnerId().toString());y.set("loyalty",p.getLoyalty());
+            y.set("profession-experience",p.getProfessionExperience());y.set("military-experience",p.getMilitaryExperience());
+            y.set("released",p.isReleased());y.set("created-at",p.getCreatedAt());y.set("entity-id",p.getEntityId()==null?null:p.getEntityId().toString());
+            y.set("world",p.getWorldName());y.set("x",p.getX());y.set("y",p.getY());y.set("z",p.getZ());
+            y.set("order.type",p.getOrderType().name());y.set("order.world",p.getOrderWorld());
+            y.set("order.x",p.getOrderX());y.set("order.y",p.getOrderY());y.set("order.z",p.getOrderZ());
+            List<Map<String,Object>> points=new ArrayList<>();
+            for(NpcRoutePoint point:p.getRoutePoints()){
+                Map<String,Object> data=new LinkedHashMap<>();data.put("world",point.world());data.put("x",point.x());
+                data.put("y",point.y());data.put("z",point.z());points.add(data);
+            }
+            y.set("route.points",points);y.set("route.index",p.getRouteIndex());
+            y.save(new File(folder,p.getId()+".yml"));
         }
     }
-
-    public void add(NpcProfile profile) {
-        profiles.put(profile.getId(), profile);
-    }
-
-    public Optional<NpcProfile> find(UUID id) {
-        return Optional.ofNullable(profiles.get(id));
-    }
-
-    public Collection<NpcProfile> all() {
-        return profiles.values();
-    }
-
-    public int size() {
-        return profiles.size();
-    }
+    public void add(NpcProfile p){profiles.put(p.getId(),p);}
+    public Optional<NpcProfile> find(UUID id){return Optional.ofNullable(profiles.get(id));}
+    public Collection<NpcProfile> all(){return profiles.values();}
+    public int size(){return profiles.size();}
 }
