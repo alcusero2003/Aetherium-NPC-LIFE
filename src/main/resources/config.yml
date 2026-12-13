@@ -67,3 +67,12 @@ territory-ai:
   capture-seconds: 20
   # Solo NPC registrados de las facciones participantes pueden disputar objetivos.
   # La IA solo procesa entidades cargadas y no ataca jugadores.
+
+strategic-ai:
+  enabled: true
+  tick-interval: 100
+  evaluation-cooldown-ms: 10000
+  detection-range: 24
+  reinforcement-range: 32
+  # Se activa por unidad con /aenpc strategy enable <uuid_unidad>.
+  # Solo evalúa mobs AETHERIUM cargados y monstruos hostiles; nunca jugadores.
