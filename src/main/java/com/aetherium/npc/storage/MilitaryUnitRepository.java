@@ -1,6 +1,7 @@
 package com.aetherium.npc.storage;
 
 import com.aetherium.npc.AetheriumNpcPlugin;
+import com.aetherium.npc.model.MilitaryBattleOrder;
 import com.aetherium.npc.model.MilitaryUnit;
 import com.aetherium.npc.model.MilitaryUnitType;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -34,7 +35,9 @@ public final class MilitaryUnitRepository {
                 UUID parent = parentText == null || parentText.isBlank() ? null : UUID.fromString(parentText);
                 MilitaryUnit unit = new MilitaryUnit(id, y.getString("name", "Unidad"), type, parent);
                 for (String member : y.getStringList("members")) unit.addMember(UUID.fromString(member));
-                unit.setBattleFormation(com.aetherium.npc.model.BattleFormation.valueOf(y.getString("battle-formation", "LINE")));unit.setCombatEnabled(y.getBoolean("combat-enabled", false));
+                unit.setBattleFormation(com.aetherium.npc.model.BattleFormation.valueOf(y.getString("battle-formation", "LINE")));
+                unit.setBattleOrder(MilitaryBattleOrder.valueOf(y.getString("battle-order", "ASSAULT")));
+                unit.setCombatEnabled(y.getBoolean("combat-enabled", false));
                 String leader = y.getString("leader-id");
                 if (leader != null && !leader.isBlank()) unit.setLeaderId(UUID.fromString(leader));
                 units.put(id, unit);
@@ -53,7 +56,9 @@ public final class MilitaryUnitRepository {
             y.set("parent-id", unit.getParentId() == null ? null : unit.getParentId().toString());
             y.set("members", unit.getMembers().stream().map(UUID::toString).toList());
             y.set("leader-id", unit.getLeaderId() == null ? null : unit.getLeaderId().toString());
-            y.set("battle-formation", unit.getBattleFormation().name());y.set("combat-enabled", unit.isCombatEnabled());
+            y.set("battle-formation", unit.getBattleFormation().name());
+            y.set("battle-order", unit.getBattleOrder().name());
+            y.set("combat-enabled", unit.isCombatEnabled());
             y.save(new File(folder, unit.getId() + ".yml"));
         }
     }
