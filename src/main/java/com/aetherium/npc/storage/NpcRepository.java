@@ -38,7 +38,7 @@ public final class NpcRepository {
                 p.setSocialStatus(y.getString("social-status","LIBRE"));p.setFaction(y.getString("faction","NINGUNA"));p.setUnit(y.getString("unit","NINGUNA"));
                 String owner=y.getString("owner-id");if(owner!=null&&!owner.isBlank())p.setOwnerId(UUID.fromString(owner));
                 p.setLoyalty(y.getDouble("loyalty",50));p.setProfessionExperience(y.getLong("profession-experience",0));
-                p.setMilitaryExperience(y.getLong("military-experience",0));p.setReleased(y.getBoolean("released",true));
+                p.setMilitaryExperience(y.getLong("military-experience",0));p.setReleased(y.getBoolean("released",true));p.setCombatEnabled(y.getBoolean("combat-enabled",false));
                 p.setCreatedAt(y.getLong("created-at",System.currentTimeMillis()));
                 String entity=y.getString("entity-id");if(entity!=null&&!entity.isBlank())p.setEntityId(UUID.fromString(entity));
                 p.setWorldName(y.getString("world"));p.setX(y.getDouble("x"));p.setY(y.getDouble("y"));p.setZ(y.getDouble("z"));
@@ -64,7 +64,7 @@ public final class NpcRepository {
             y.set("social-status",p.getSocialStatus());y.set("faction",p.getFaction());y.set("unit",p.getUnit());
             y.set("owner-id",p.getOwnerId()==null?null:p.getOwnerId().toString());y.set("loyalty",p.getLoyalty());
             y.set("profession-experience",p.getProfessionExperience());y.set("military-experience",p.getMilitaryExperience());
-            y.set("released",p.isReleased());y.set("created-at",p.getCreatedAt());y.set("entity-id",p.getEntityId()==null?null:p.getEntityId().toString());
+            y.set("released",p.isReleased());y.set("combat-enabled",p.isCombatEnabled());y.set("created-at",p.getCreatedAt());y.set("entity-id",p.getEntityId()==null?null:p.getEntityId().toString());
             y.set("world",p.getWorldName());y.set("x",p.getX());y.set("y",p.getY());y.set("z",p.getZ());
             y.set("order.type",p.getOrderType().name());y.set("order.world",p.getOrderWorld());
             y.set("order.x",p.getOrderX());y.set("order.y",p.getOrderY());y.set("order.z",p.getOrderZ());
