@@ -18,6 +18,9 @@ public final class NpcProfile {
     private long militaryExperience;
     private boolean released;
     private long createdAt;
+    private UUID entityId;
+    private String worldName;
+    private double x, y, z;
 
     public NpcProfile(UUID id, String name, Profession profession) {
         this.id = id;
@@ -51,6 +54,11 @@ public final class NpcProfile {
     public long getMilitaryExperience() { return militaryExperience; }
     public boolean isReleased() { return released; }
     public long getCreatedAt() { return createdAt; }
+    public UUID getEntityId() { return entityId; }
+    public String getWorldName() { return worldName; }
+    public double getX() { return x; }
+    public double getY() { return y; }
+    public double getZ() { return z; }
 
     public void setName(String name) { this.name = name; }
     public void setProfession(Profession profession) { this.profession = profession; }
@@ -66,4 +74,9 @@ public final class NpcProfile {
     public void setMilitaryExperience(long value) { this.militaryExperience = Math.max(0L, value); }
     public void setReleased(boolean released) { this.released = released; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
+    public void setEntityId(UUID entityId) { this.entityId = entityId; }
+    public void setWorldName(String worldName) { this.worldName = worldName; }
+    public void setX(double x) { this.x = x; }
+    public void setY(double y) { this.y = y; }
+    public void setZ(double z) { this.z = z; }
 }
