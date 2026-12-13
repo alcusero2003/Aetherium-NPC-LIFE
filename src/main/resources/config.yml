@@ -1,0 +1,54 @@
+# AETHERIUM NPC LIFE - configuración inicial
+settings:
+  language: es_ES
+  autosave-seconds: 300
+  distant-simulation:
+    enabled: true
+    interval-ticks: 1200
+    max-npcs-per-cycle: 50
+    active-distance-blocks: 48
+
+progression:
+  quality-ranks:
+    - F
+    - E
+    - D
+    - C
+    - B
+    - A
+    - S
+    - SS
+    - SSS
+    - SSS+
+    - LEGENDARIO
+    - MITICO
+  military-ranks:
+    - RECLUTA
+    - SOLDADO
+    - VETERANO
+    - ELITE
+    - SUBOFICIAL
+    - OFICIAL
+    - CAPITAN
+    - COMANDANTE
+    - GENERAL
+    - ALTO_COMANDANTE
+  professional-ranks:
+    - APRENDIZ
+    - OFICIAL
+    - EXPERTO
+    - MAESTRO
+    - GRAN_MAESTRO
+
+social-status:
+  free: LIBRE
+  enslaved: ESCLAVIZADO
+  released: LIBERADO
+  escaped: FUGADO
+  rebellious: REBELDE
+  # Las reglas de liberación, contratos y protección se implementarán en el módulo social/económico.
+  freedom-routes:
+    purchase-release: true
+    earned-money-release: true
+    quest-release: true
+    rebellion-events: true
