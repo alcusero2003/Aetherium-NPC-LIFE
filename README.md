@@ -2,6 +2,24 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
+## v1.0.0 — Conducta de combate por especialización
+- **Arqueros, ballesteros y magos de guerra:** mantienen una distancia de combate, retroceden si el enemigo se acerca demasiado y buscan una posición de tiro si queda fuera de alcance.
+- **Caballería:** intenta rodear al objetivo por un flanco antes de entrar en alcance de ataque.
+- **Guardias, guardia real, escuderos y caballeros:** protegen al líder asignado, interceptando monstruos que se acerquen a él; si no hay amenaza, vuelven a su lado.
+- **Sanadores:** continúan priorizando miembros heridos de la formación.
+- **Órdenes de unidad:** asalto, mantener posición y retirada se aplican también a las unidades subordinadas; los perfiles de NPC reciben el estado de combate correspondiente.
+- Se filtran aliados de otros mundos durante la selección de objetivos y curación para evitar comparaciones de distancia inválidas.
+- El objetivo automático sigue limitado a monstruos hostiles; los jugadores nunca son seleccionados como objetivos.
+
+### Comandos
+```
+/aenpc battle <uuid_unidad> <asalto|mantener|retirada>
+/aenpc combat <uuid_unidad> <activar|desactivar>
+/aenpc formation leader <uuid_unidad> <uuid_npc>
+```
+
+**Límites:** la caballería realiza una maniobra de flanqueo por pathfinder, no una carga montada real; los arqueros usan proyectiles Bukkit básicos; la protección de comandante se limita al radio de detección y los caminos navegables. No hay aún formaciones físicas dinámicas, animaciones, cobertura de obstáculos, duelos PvP, guerra entre facciones ni IA fuera de chunks cargados. La prueba de GitHub Actions valida compilación, no comportamiento dentro del servidor.
+
 ## v0.9.0 — Coordinación táctica de escuadrones
 - La orden de batalla se guarda en cada unidad y se hereda a todas sus unidades subordinadas.
 - El comandante asignado determina el objetivo hostil compartido de su unidad; si no está disponible, se usa un miembro activo como referencia.
