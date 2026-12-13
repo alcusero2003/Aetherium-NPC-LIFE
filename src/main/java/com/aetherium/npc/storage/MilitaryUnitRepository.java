@@ -38,6 +38,7 @@ public final class MilitaryUnitRepository {
                 unit.setBattleFormation(com.aetherium.npc.model.BattleFormation.valueOf(y.getString("battle-formation", "LINE")));
                 unit.setBattleOrder(MilitaryBattleOrder.valueOf(y.getString("battle-order", "ASSAULT")));
                 unit.setCombatEnabled(y.getBoolean("combat-enabled", false));
+                unit.setStrategicAiEnabled(y.getBoolean("strategic-ai-enabled", false));
                 String leader = y.getString("leader-id");
                 if (leader != null && !leader.isBlank()) unit.setLeaderId(UUID.fromString(leader));
                 units.put(id, unit);
@@ -59,6 +60,7 @@ public final class MilitaryUnitRepository {
             y.set("battle-formation", unit.getBattleFormation().name());
             y.set("battle-order", unit.getBattleOrder().name());
             y.set("combat-enabled", unit.isCombatEnabled());
+            y.set("strategic-ai-enabled", unit.isStrategicAiEnabled());
             y.save(new File(folder, unit.getId() + ".yml"));
         }
     }
