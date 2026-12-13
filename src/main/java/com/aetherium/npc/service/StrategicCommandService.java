@@ -114,7 +114,7 @@ public final class StrategicCommandService {
 
         for (UUID memberId : memberIds) {
             NpcProfile profile = profiles.find(memberId).orElse(null);
-            if (profile == null) continue;
+            if (profile == null || !profile.getFaction().equalsIgnoreCase(leaderProfile.getFaction())) continue;
             Entity entity = entities.findEntity(profile).orElse(null);
             if (!(entity instanceof LivingEntity living) || !living.isValid() || living.isDead()
                     || living.getWorld() != anchor.getWorld()) continue;
@@ -161,6 +161,10 @@ public final class StrategicCommandService {
             if (!Objects.equals(parentId, candidate.getParentId()) || candidate.getLeaderId() == null) continue;
             NpcProfile candidateLeader = profiles.find(candidate.getLeaderId()).orElse(null);
             if (candidateLeader == null || !candidateLeader.getFaction().equalsIgnoreCase(commander.getFaction())) continue;
+            boolean sameFaction = candidate.getMembers().stream()
+                    .map(profiles::find).flatMap(java.util.Optional::stream)
+                    .allMatch(member -> member.getFaction().equalsIgnoreCase(commander.getFaction()));
+            if (!sameFaction || candidate.getMembers().isEmpty()) continue;
             Entity candidateEntity = entities.findEntity(candidateLeader).orElse(null);
             if (!(candidateEntity instanceof Mob mob) || !mob.isValid() || mob.isDead()
                     || mob.getWorld() != anchor.getWorld()) continue;
