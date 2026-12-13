@@ -16,7 +16,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -80,7 +79,6 @@ public final class TerritoryAiService {
         double radius = objective.getRadius();
         double radiusSquared = radius * radius;
 
-        Map<UUID, NpcProfile> loadedProfiles = new HashMap<>();
         int attackerCount = 0;
         int defenderCount = 0;
         for (NpcProfile profile : npcs.all()) {
@@ -89,12 +87,11 @@ public final class TerritoryAiService {
             if (!(entity instanceof LivingEntity living) || !living.isValid() || living.isDead()
                     || living.getWorld() != world) continue;
             if (living.getLocation().distanceSquared(center) > radiusSquared) continue;
-            loadedProfiles.put(entity.getUniqueId(), profile);
             if (profile.getFaction().equalsIgnoreCase(campaign.getAttackingFaction())) attackerCount++;
             else if (profile.getFaction().equalsIgnoreCase(campaign.getDefendingFaction())) defenderCount++;
         }
 
-        defendWithGarrison(objective, center, radius, loadedProfiles);
+        defendWithGarrison(campaign, objective, center, radius);
 
         String key = campaign.getId() + ":" + objective.getId();
         if (attackerCount > 0 && defenderCount == 0) {
@@ -126,8 +123,7 @@ public final class TerritoryAiService {
         uncontestedSince.remove(key);
     }
 
-    private void defendWithGarrison(WarObjective objective, Location center, double radius,
-                                    Map<UUID, NpcProfile> loadedProfiles) {
+    private void defendWithGarrison(MilitaryCampaign campaign, WarObjective objective, Location center, double radius) {
         UUID unitId = objective.getGarrisonUnitId();
         if (unitId == null) return;
         MilitaryUnit unit = military.find(unitId).orElse(null);
@@ -141,7 +137,7 @@ public final class TerritoryAiService {
             if (!(entity instanceof Mob guard) || !guard.isValid() || guard.isDead()
                     || guard.getWorld() != center.getWorld()) continue;
 
-            NpcProfile targetProfile = nearestEnemy(profile, guard, radius);
+            NpcProfile targetProfile = nearestEnemy(campaign, profile, guard, radius);
             if (targetProfile != null) {
                 Entity targetEntity = entities.findEntity(targetProfile).orElse(null);
                 if (targetEntity instanceof LivingEntity target && target.isValid() && !target.isDead()) {
@@ -165,14 +161,15 @@ public final class TerritoryAiService {
         }
     }
 
-    private NpcProfile nearestEnemy(NpcProfile guardProfile, Mob guard, double territoryRadius) {
+    private NpcProfile nearestEnemy(MilitaryCampaign campaign, NpcProfile guardProfile, Mob guard, double territoryRadius) {
         NpcProfile nearest = null;
         double best = Math.min(territoryRadius * territoryRadius, 18.0 * 18.0);
         Location origin = guard.getLocation();
         for (NpcProfile candidate : npcs.all()) {
             if (candidate.getId().equals(guardProfile.getId())
                     || candidate.getFaction().equalsIgnoreCase(guardProfile.getFaction())
-                    || candidate.getFaction().equalsIgnoreCase("NINGUNA")
+                    || !campaign.isParticipant(candidate.getFaction())
+                    || candidate.getFaction().equalsIgnoreCase(guardProfile.getFaction())
                     || candidate.getEntityId() == null) continue;
             Entity entity = entities.findEntity(candidate).orElse(null);
             if (!(entity instanceof LivingEntity living) || !living.isValid() || living.isDead()
@@ -192,7 +189,7 @@ public final class TerritoryAiService {
         double ring = Math.min(territoryRadius * 0.55, 10.0 + (index / 8) * 3.0);
         Vector offset = new Vector(Math.cos(angle) * ring, 0, Math.sin(angle) * ring);
         Location post = center.clone().add(offset);
-        post.setY(center.getWorld().getHighestBlockYAt(post) + 1.0);
+        post.setY(center.getWorld().getHighestBlockYAt(post.getBlockX(), post.getBlockZ()) + 1.0);
         return post;
     }
 }
