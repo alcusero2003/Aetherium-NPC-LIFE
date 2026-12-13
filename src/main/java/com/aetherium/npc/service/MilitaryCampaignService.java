@@ -38,6 +38,25 @@ public final class MilitaryCampaignService {
         return true;
     }
 
+    public boolean setRadius(UUID campaignId, String objectiveId, double radius) {
+        MilitaryCampaign campaign = repository.find(campaignId).orElse(null);
+        if (campaign == null || campaign.getStatus() == CampaignStatus.ENDED
+                || !Double.isFinite(radius) || radius < 8.0 || radius > 256.0) return false;
+        WarObjective objective = campaign.objective(objectiveId);
+        if (objective == null) return false;
+        objective.setRadius(radius);
+        return true;
+    }
+
+    public boolean assignGarrison(UUID campaignId, String objectiveId, UUID unitId) {
+        MilitaryCampaign campaign = repository.find(campaignId).orElse(null);
+        if (campaign == null || campaign.getStatus() == CampaignStatus.ENDED) return false;
+        WarObjective objective = campaign.objective(objectiveId);
+        if (objective == null) return false;
+        objective.setGarrisonUnitId(unitId);
+        return true;
+    }
+
     public boolean setController(UUID campaignId, String objectiveId, String faction) {
         MilitaryCampaign campaign = repository.find(campaignId).orElse(null);
         if (campaign == null || campaign.getStatus() != CampaignStatus.ACTIVE
