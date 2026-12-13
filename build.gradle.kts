@@ -1,9 +1,7 @@
-plugins {
-    java
-}
+plugins { java }
 
 group = "com.aetherium.npc"
-version = "0.3.0"
+version = "0.4.0"
 
 repositories {
     mavenCentral()
@@ -14,11 +12,7 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(21))
-    }
-}
+java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
@@ -27,7 +21,5 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.processResources {
     filteringCharset = "UTF-8"
-    filesMatching("plugin.yml") {
-        expand("version" to project.version)
-    }
+    filesMatching("plugin.yml") { expand("version" to project.version) }
 }
