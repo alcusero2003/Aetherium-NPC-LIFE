@@ -9,6 +9,7 @@ public final class NpcProfile {
     private String name;
     private Profession profession;
     private String professionalRank, militaryRank, qualityRank, socialStatus, faction, unit;
+    private MilitaryRole militaryRole = MilitaryRole.UNASSIGNED;
     private UUID ownerId, entityId;
     private double loyalty, x, y, z, orderX, orderY, orderZ;
     private long professionExperience, militaryExperience, createdAt;
@@ -28,6 +29,7 @@ public final class NpcProfile {
     public String getProfessionalRank(){return professionalRank;} public String getMilitaryRank(){return militaryRank;}
     public String getQualityRank(){return qualityRank;} public String getSocialStatus(){return socialStatus;}
     public String getFaction(){return faction;} public String getUnit(){return unit;} public UUID getOwnerId(){return ownerId;}
+    public MilitaryRole getMilitaryRole(){return militaryRole;}
     public double getLoyalty(){return loyalty;} public long getProfessionExperience(){return professionExperience;}
     public long getMilitaryExperience(){return militaryExperience;} public boolean isReleased(){return released;}
     public long getCreatedAt(){return createdAt;} public UUID getEntityId(){return entityId;} public String getWorldName(){return worldName;}
@@ -44,6 +46,7 @@ public final class NpcProfile {
     public void setProfessionalRank(String v){professionalRank=v;} public void setMilitaryRank(String v){militaryRank=v;}
     public void setQualityRank(String v){qualityRank=v;} public void setSocialStatus(String v){socialStatus=v;}
     public void setFaction(String v){faction=v;} public void setUnit(String v){unit=v;} public void setOwnerId(UUID v){ownerId=v;}
+    public void setMilitaryRole(MilitaryRole v){militaryRole=v==null?MilitaryRole.UNASSIGNED:v;}
     public void setLoyalty(double v){loyalty=Math.max(0.0,Math.min(100.0,v));}
     public void setProfessionExperience(long v){professionExperience=Math.max(0L,v);}
     public void setMilitaryExperience(long v){militaryExperience=Math.max(0L,v);}

@@ -2,6 +2,7 @@ package com.aetherium.npc.storage;
 
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.NpcProfile;
+import com.aetherium.npc.model.MilitaryRole;
 import com.aetherium.npc.model.NpcOrderType;
 import com.aetherium.npc.model.NpcRoutePoint;
 import com.aetherium.npc.model.Profession;
@@ -33,7 +34,7 @@ public final class NpcRepository {
                 Profession profession=Profession.parse(y.getString("profession","NONE")).orElse(Profession.NONE);
                 NpcProfile p=new NpcProfile(id,y.getString("name","NPC"),profession);
                 p.setProfessionalRank(y.getString("professional-rank","APRENDIZ"));
-                p.setMilitaryRank(y.getString("military-rank","SIN_RANGO"));p.setQualityRank(y.getString("quality-rank","F"));
+                p.setMilitaryRank(y.getString("military-rank","SIN_RANGO"));p.setMilitaryRole(MilitaryRole.parse(y.getString("military-role","SIN_ASIGNAR")).orElse(MilitaryRole.UNASSIGNED));p.setQualityRank(y.getString("quality-rank","F"));
                 p.setSocialStatus(y.getString("social-status","LIBRE"));p.setFaction(y.getString("faction","NINGUNA"));p.setUnit(y.getString("unit","NINGUNA"));
                 String owner=y.getString("owner-id");if(owner!=null&&!owner.isBlank())p.setOwnerId(UUID.fromString(owner));
                 p.setLoyalty(y.getDouble("loyalty",50));p.setProfessionExperience(y.getLong("profession-experience",0));
@@ -59,7 +60,7 @@ public final class NpcRepository {
         for(NpcProfile p:profiles.values()){
             YamlConfiguration y=new YamlConfiguration();
             y.set("id",p.getId().toString());y.set("name",p.getName());y.set("profession",p.getProfession().name());
-            y.set("professional-rank",p.getProfessionalRank());y.set("military-rank",p.getMilitaryRank());y.set("quality-rank",p.getQualityRank());
+            y.set("professional-rank",p.getProfessionalRank());y.set("military-rank",p.getMilitaryRank());y.set("military-role",p.getMilitaryRole().name());y.set("quality-rank",p.getQualityRank());
             y.set("social-status",p.getSocialStatus());y.set("faction",p.getFaction());y.set("unit",p.getUnit());
             y.set("owner-id",p.getOwnerId()==null?null:p.getOwnerId().toString());y.set("loyalty",p.getLoyalty());
             y.set("profession-experience",p.getProfessionExperience());y.set("military-experience",p.getMilitaryExperience());

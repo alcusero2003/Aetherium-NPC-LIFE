@@ -2,6 +2,27 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
+## v0.6.0 — Especializaciones militares
+- Cada NPC puede tener una especialización militar independiente de su profesión civil y de su rango militar.
+- Catálogo: infantería, lanceros, espadachines, escuderos, arqueros, ballesteros, caballería, caballeros, magos de guerra, sanadores, exploradores, infiltradores, ingenieros, operadores de asedio, domadores, guardias, guardia real, comandantes e intendencia.
+- La especialización se guarda en el perfil YAML del NPC y se conserva al reiniciar el servidor.
+- Los perfiles antiguos se migran automáticamente a «Sin especialización» al cargar; no se pierden datos.
+- La especialización es una clasificación organizativa: esta versión no añade todavía armas, habilidades, IA de combate ni bonificaciones automáticas.
+
+### Comandos de especialización
+```
+/aenpc role <uuid_npc> <especializacion>
+/aenpc role-list
+/aenpc info <uuid_npc>
+```
+Ejemplos:
+```
+/aenpc role UUID arquero
+/aenpc role UUID mago_de_guerra
+/aenpc role UUID guardia_real
+/aenpc role UUID intendente
+```
+
 ## v0.5.0 — Organización militar
 - Formaciones persistentes: escuadra, pelotón, compañía, batallón, regimiento, división y ejército.
 - Unidades subordinadas mediante jerarquía padre-hijo.
@@ -21,7 +42,7 @@ Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 /aenpc formation order <uuid_unidad> <guardar|patrullar|detener>
 ```
 
-Tipos disponibles: `escuadra`, `peloton`, `compania`, `batallon`, `regimiento`, `division`, `ejercito`.
+Tipos: `escuadra`, `peloton`, `compania`, `batallon`, `regimiento`, `division`, `ejercito`.
 
 Rangos mínimos de liderazgo:
 - Escuadra: SUBOFICIAL.
@@ -31,14 +52,12 @@ Rangos mínimos de liderazgo:
 - Regimiento y división: GENERAL.
 - Ejército: ALTO_COMANDANTE.
 
-Para crear una jerarquía, crea primero la formación superior y después crea sus unidades hijas indicando el UUID de la superior. Ejemplo: ejército → división → regimiento → batallón → compañía → pelotón → escuadra. Las órdenes colectivas recorren todas las unidades descendientes.
-
 ## v0.4.0 — Patrullas multipunto
 - Rutas con varios puntos persistentes por NPC.
 - Comandos para añadir, listar y limpiar puntos.
 - PATROL recorre los puntos en ciclo.
 
-### Comandos generales
+## Comandos generales
 ```
 /aenpc create <nombre> <profesion>
 /aenpc list
@@ -59,6 +78,5 @@ Para crear una jerarquía, crea primero la formación superior y después crea s
 - v0.2.0: perfiles persistentes, entidades aldeano vinculadas por UUID y rangos separados.
 - Citizens está declarado como soft-dependencia, pero su API aún no está integrada.
 - Las entidades actuales son aldeanos Bukkit/Paper genéricos.
-- El sistema todavía no incluye combate táctico, formaciones de movimiento en bloque, IA de batalla, economía, contratos, producción profesional, familias ni autonomía avanzada.
-- Las órdenes colectivas actuales envían una orden individual a cada NPC miembro; no simulan todavía tácticas de escuadrón ni movimiento coordinado con posiciones.
-
+- Todavía no hay combate táctico, formaciones de movimiento coordinado, IA de batalla, economía, contratos, producción profesional, familias ni autonomía avanzada.
+- Las órdenes colectivas envían órdenes individuales a cada NPC; aún no ejecutan tácticas de escuadrón ni posiciones de formación.

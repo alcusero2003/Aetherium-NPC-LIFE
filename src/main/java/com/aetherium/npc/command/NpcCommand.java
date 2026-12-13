@@ -36,7 +36,8 @@ public final class NpcCommand implements CommandExecutor {
             case "create"->create(sender,args);case "list"->list(sender);case "info"->info(sender,args);
             case "spawn"->spawn(sender,args);case "despawn"->despawn(sender,args);
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");
-            case "quality"->setRank(sender,args,"quality");case "faction"->setText(sender,args,true);
+            case "role-list"->roleList(sender);
+            case "quality"->setRank(sender,args,"quality");case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
             case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);
             default->help(sender);
         }return true;
@@ -71,6 +72,21 @@ public final class NpcCommand implements CommandExecutor {
         switch(type){case "profession"->progression.setProfessionalRank(p,rank);case "military"->progression.setMilitaryRank(p,rank);case "quality"->progression.setQualityRank(p,rank);}
         save(s);s.sendMessage(ChatColor.GREEN+"Rango "+type+" actualizado a "+rank+".");
     }
+
+    private void setRole(CommandSender s,String[] a){
+        if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc role <uuid_npc> <especializacion>");return;}
+        NpcProfile p=find(s,a);if(p==null)return;
+        String value=String.join("_",Arrays.copyOfRange(a,2,a.length));
+        MilitaryRole role=MilitaryRole.parse(value).orElse(null);
+        if(role==null){s.sendMessage(ChatColor.RED+"Especialización inválida. Consulta /aenpc role-list.");return;}
+        p.setMilitaryRole(role);save(s);
+        s.sendMessage(ChatColor.GREEN+"Especialización militar de "+p.getName()+": "+role.displayName());
+    }
+    private void roleList(CommandSender s){
+        s.sendMessage(ChatColor.GOLD+"Especializaciones militares AETHERIUM:");
+        for(MilitaryRole role:MilitaryRole.values())s.sendMessage(ChatColor.GRAY+"- "+role.name().toLowerCase()+" — "+role.displayName());
+    }
+
     private void setText(CommandSender s,String[] a,boolean faction){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc "+(faction?"faction":"unit")+" <uuid> <nombre>");return;}
         NpcProfile p=find(s,a);if(p==null)return;String value=String.join(" ",Arrays.copyOfRange(a,2,a.length)).trim();
@@ -184,7 +200,7 @@ public final class NpcCommand implements CommandExecutor {
         NpcProfile p=find(s,a);if(p==null)return;
         s.sendMessage(ChatColor.GOLD+"NPC: "+p.getName()+" ["+p.getId()+"]");
         s.sendMessage(ChatColor.GRAY+"Profesión: "+p.getProfession().displayName()+" | rango: "+p.getProfessionalRank()+" | EXP: "+p.getProfessionExperience());
-        s.sendMessage(ChatColor.GRAY+"Militar: "+p.getMilitaryRank()+" | calidad: "+p.getQualityRank()+" | EXP: "+p.getMilitaryExperience());
+        s.sendMessage(ChatColor.GRAY+"Militar: "+p.getMilitaryRank()+" | especialización: "+p.getMilitaryRole().displayName()+" | calidad: "+p.getQualityRank()+" | EXP: "+p.getMilitaryExperience());
         s.sendMessage(ChatColor.GRAY+"Facción/unidad: "+p.getFaction()+" / "+p.getUnit());
         s.sendMessage(ChatColor.GRAY+"Estado: "+p.getSocialStatus()+" | lealtad: "+p.getLoyalty());
         s.sendMessage(ChatColor.GRAY+"Orden: "+p.getOrderType()+" | ruta: "+p.getRoutePoints().size()+" puntos");
@@ -196,6 +212,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc create <nombre> <profesion> | list | info <uuid>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc spawn <uuid> | despawn <uuid>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc profession <uuid> <rango> | military <uuid> <rango> | quality <uuid> <rango>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc role <uuid_npc> <especializacion> | role-list");
         s.sendMessage(ChatColor.YELLOW+"/aenpc faction <uuid> <nombre> | unit <uuid> <nombre>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc order <uuid> <seguir|guardar|patrullar|detener>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
