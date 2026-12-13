@@ -2,17 +2,12 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
-## v0.3.0
-- Órdenes persistentes: FOLLOW, GUARD, PATROL e IDLE.
-- El motor procesa órdenes cada segundo y usa el pathfinder de Paper.
-- Las órdenes conservan mundo y coordenadas en los perfiles YAML.
-- /aenpc order <uuid> <seguir|guardar|patrullar|detener>
-- /aenpc info muestra la orden actual.
-
-## v0.2.0
-- Perfiles persistentes y entidades aldeano vinculadas por UUID.
-- Rangos profesionales, militares y de calidad separados.
-- Facción y unidad.
+## v0.4.0
+- Rutas de patrulla con múltiples puntos guardados en el perfil YAML.
+- Comandos para añadir, listar y limpiar puntos de ruta.
+- PATROL recorre los puntos en el orden añadido y repite el recorrido en ciclo.
+- Si no hay puntos, conserva la patrulla de punto de retorno de versiones anteriores.
+- FOLLOW detiene el pathfinding si el propietario no está conectado o está en otro mundo.
 
 ## Comandos
 ```
@@ -27,15 +22,13 @@ Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 /aenpc faction <uuid> <nombre>
 /aenpc unit <uuid> <nombre>
 /aenpc order <uuid> <seguir|guardar|patrullar|detener>
+/aenpc route <uuid> <add|list|clear>
 ```
 
-Las órdenes requieren que el NPC tenga una entidad materializada. Para FOLLOW, quien asigna la orden queda como propietario de seguimiento. GUARD y PATROL usan la ubicación del administrador como punto de referencia; en esta primera iteración PATROL es un punto de patrulla/retorno, no una ruta de varios nodos.
+Para preparar una ruta, camina hasta cada punto y ejecuta `/aenpc route UUID add`. Repite para cada punto y luego usa `/aenpc order UUID patrullar`. Los puntos se visitan en ciclo. Todos deben estar en el mismo mundo que el NPC; no hay teletransporte entre dimensiones.
 
-## Próximas etapas
-- Rutas de patrulla con múltiples puntos y escuadrones.
-- Tareas profesionales con producción e inventarios.
-- Contratos de aventureros y mercenarios.
-- Sistema social, familias, autonomía y liberación.
-- Integración opcional real con Citizens y capas visuales futuras.
+## Base funcional anterior
+- v0.3.0: órdenes FOLLOW, GUARD, PATROL e IDLE con pathfinder de Paper.
+- v0.2.0: perfiles persistentes, aldeanos vinculados por UUID, rangos profesionales/militares/de calidad, facción y unidad.
 
-Citizens figura como soft-dependencia opcional, pero su API aún no está integrada. Los aldeanos actuales son entidades Bukkit/Paper genéricas.
+Citizens está declarado como soft-dependencia, pero su API aún no está integrada. Las entidades actuales son aldeanos Bukkit/Paper genéricos. El sistema de combate, economía, profesiones productivas, contratos, familias y autonomía todavía no está implementado.
