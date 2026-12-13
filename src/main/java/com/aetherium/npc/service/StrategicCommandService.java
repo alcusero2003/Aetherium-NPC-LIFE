@@ -148,7 +148,7 @@ public final class StrategicCommandService {
         MilitaryBattleOrder previous = unit.getBattleOrder();
         UUID reinforcement = null;
         if (hostile > friendly) reinforcement = requestNearbyReinforcement(unit, leaderProfile, anchor);
-        if (previous != decision) combat.setBattleOrder(unit.getId(), decision);
+        if (previous != decision || (decision != MilitaryBattleOrder.RETREAT && !unit.isCombatEnabled())) combat.setBattleOrder(unit.getId(), decision);
         Assessment assessment = new Assessment(friendly, hostile, decision, reason, reinforcement, now);
         assessments.put(unit.getId(), assessment);
         if (previous != decision || reinforcement != null) appendDecision(unit, assessment);
