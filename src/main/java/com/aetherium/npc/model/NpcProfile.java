@@ -21,6 +21,9 @@ public final class NpcProfile {
     private UUID entityId;
     private String worldName;
     private double x, y, z;
+    private NpcOrderType orderType = NpcOrderType.IDLE;
+    private String orderWorld;
+    private double orderX, orderY, orderZ;
 
     public NpcProfile(UUID id, String name, Profession profession) {
         this.id = id;
@@ -59,6 +62,11 @@ public final class NpcProfile {
     public double getX() { return x; }
     public double getY() { return y; }
     public double getZ() { return z; }
+    public NpcOrderType getOrderType() { return orderType; }
+    public String getOrderWorld() { return orderWorld; }
+    public double getOrderX() { return orderX; }
+    public double getOrderY() { return orderY; }
+    public double getOrderZ() { return orderZ; }
 
     public void setName(String name) { this.name = name; }
     public void setProfession(Profession profession) { this.profession = profession; }
@@ -79,4 +87,9 @@ public final class NpcProfile {
     public void setX(double x) { this.x = x; }
     public void setY(double y) { this.y = y; }
     public void setZ(double z) { this.z = z; }
+    public void setOrderType(NpcOrderType orderType) { this.orderType = orderType; }
+    public void setOrderWorld(String orderWorld) { this.orderWorld = orderWorld; }
+    public void setOrderX(double orderX) { this.orderX = orderX; }
+    public void setOrderY(double orderY) { this.orderY = orderY; }
+    public void setOrderZ(double orderZ) { this.orderZ = orderZ; }
 }
