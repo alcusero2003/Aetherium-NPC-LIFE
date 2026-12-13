@@ -2,10 +2,12 @@ package com.aetherium.npc.command;
 
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.NpcProfile;
+import com.aetherium.npc.model.NpcOrderType;
 import com.aetherium.npc.model.Profession;
 import com.aetherium.npc.model.ProgressionCatalog;
 import com.aetherium.npc.service.NpcEntityService;
 import com.aetherium.npc.service.NpcProgressionService;
+import com.aetherium.npc.service.NpcOrderService;
 import com.aetherium.npc.storage.NpcRepository;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -24,13 +26,15 @@ public final class NpcCommand implements CommandExecutor {
     private final NpcRepository repository;
     private final NpcEntityService entities;
     private final NpcProgressionService progression;
+    private final NpcOrderService orders;
 
     public NpcCommand(AetheriumNpcPlugin plugin, NpcRepository repository,
-                      NpcEntityService entities, NpcProgressionService progression) {
+                      NpcEntityService entities, NpcProgressionService progression, NpcOrderService orders) {
         this.plugin = plugin;
         this.repository = repository;
         this.entities = entities;
         this.progression = progression;
+        this.orders = orders;
     }
 
     @Override
@@ -52,6 +56,7 @@ public final class NpcCommand implements CommandExecutor {
             case "quality" -> setRank(sender, args, "quality");
             case "faction" -> setTextField(sender, args, "faction");
             case "unit" -> setTextField(sender, args, "unit");
+            case "order" -> order(sender, args);
             default -> help(sender);
         }
         return true;
@@ -148,6 +153,29 @@ public final class NpcCommand implements CommandExecutor {
         sender.sendMessage(ChatColor.GREEN + field + " actualizado: " + value);
     }
 
+    private void order(CommandSender sender, String[] args) {
+        if (args.length < 3) {
+            sender.sendMessage(ChatColor.YELLOW + "Uso: /aenpc order <uuid> <seguir|guardar|patrullar|detener>");
+            return;
+        }
+        NpcProfile profile = find(sender, args);
+        if (profile == null) return;
+        NpcOrderType order = NpcOrderType.parse(args[2]).orElse(null);
+        if (order == null) {
+            sender.sendMessage(ChatColor.RED + "Orden desconocida. Usa seguir, guardar, patrullar o detener.");
+            return;
+        }
+        Location point = sender instanceof Player player ? player.getLocation() : null;
+        if (order != NpcOrderType.IDLE && point == null) {
+            sender.sendMessage(ChatColor.RED + "Debes ejecutar esta orden dentro del juego.");
+            return;
+        }
+        if (order == NpcOrderType.FOLLOW && sender instanceof Player player) profile.setOwnerId(player.getUniqueId());
+        orders.issue(profile, order, point);
+        save(sender);
+        sender.sendMessage(ChatColor.GREEN + "Orden " + order + " asignada a " + profile.getName() + ".");
+    }
+
     private NpcProfile find(CommandSender sender, String[] args) {
         if (args.length < 2) { sender.sendMessage(ChatColor.YELLOW + "Debes indicar el UUID del NPC."); return null; }
         try {
@@ -177,6 +205,7 @@ public final class NpcCommand implements CommandExecutor {
                 + " | calidad: " + profile.getQualityRank() + " | EXP: " + profile.getMilitaryExperience());
         sender.sendMessage(ChatColor.GRAY + "Facción/unidad: " + profile.getFaction() + " / " + profile.getUnit());
         sender.sendMessage(ChatColor.GRAY + "Estado: " + profile.getSocialStatus() + " | lealtad: " + profile.getLoyalty());
+        sender.sendMessage(ChatColor.GRAY + "Orden: " + profile.getOrderType() + " | punto: " + profile.getOrderWorld());
         sender.sendMessage(ChatColor.GRAY + "Entidad: " + (profile.getEntityId() == null ? "no generada" : profile.getEntityId()));
     }
 
@@ -195,6 +224,7 @@ public final class NpcCommand implements CommandExecutor {
         sender.sendMessage(ChatColor.YELLOW + "/aenpc profession <uuid> <rango>");
         sender.sendMessage(ChatColor.YELLOW + "/aenpc military <uuid> <rango> | quality <uuid> <rango>");
         sender.sendMessage(ChatColor.YELLOW + "/aenpc faction <uuid> <nombre> | unit <uuid> <nombre>");
+        sender.sendMessage(ChatColor.YELLOW + "/aenpc order <uuid> <seguir|guardar|patrullar|detener>");
         sender.sendMessage(ChatColor.GRAY + "Profesiones: " + Arrays.stream(Profession.values())
                 .map(Enum::name).collect(Collectors.joining(", ")));
     }
