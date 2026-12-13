@@ -1,0 +1,15 @@
+name: Aetherium-NPC-LIFE
+version: '${version}'
+main: com.aetherium.npc.AetheriumNpcPlugin
+api-version: '1.21'
+author: AETHERIUM
+description: Sistema modular de NPC, profesiones, jerarquias y vida para AETHERIUM.
+commands:
+  aenpc:
+    description: Administracion del sistema AETHERIUM NPC.
+    usage: /aenpc help
+    aliases: [aetheriumnpc, npc-aetherium]
+permissions:
+  aetherium.npc.admin:
+    description: Permite administrar los NPC de AETHERIUM.
+    default: op
