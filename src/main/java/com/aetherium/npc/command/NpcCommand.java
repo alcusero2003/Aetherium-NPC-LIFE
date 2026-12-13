@@ -23,10 +23,11 @@ public final class NpcCommand implements CommandExecutor {
     private final NpcProgressionService progression;
     private final NpcOrderService orders;
     private final MilitaryUnitService military;
+    private final com.aetherium.npc.service.TacticalFormationService tactics;
 
     public NpcCommand(AetheriumNpcPlugin plugin,NpcRepository repository,NpcEntityService entities,
                       NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military){
-        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;
+        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;this.tactics=new com.aetherium.npc.service.TacticalFormationService(military,repository,orders);
     }
 
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
@@ -38,7 +39,7 @@ public final class NpcCommand implements CommandExecutor {
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");
             case "role-list"->roleList(sender);
             case "quality"->setRank(sender,args,"quality");case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
-            case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);
+            case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);
             default->help(sender);
         }return true;
     }
@@ -178,6 +179,21 @@ public final class NpcCommand implements CommandExecutor {
             default->formationHelp(s);
         }
     }
+    private void tactics(CommandSender s,String[] a){
+        if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc tactics <uuid_unidad> <linea|columna|cuña|circulo>");return;}
+        if(!(s instanceof Player player)){s.sendMessage(ChatColor.RED+"Debes ejecutar esta orden dentro del juego.");return;}
+        UUID id=parseId(s,a[1]);if(id==null)return;
+        BattleFormation formation=BattleFormation.parse(String.join("_",Arrays.copyOfRange(a,2,a.length))).orElse(null);
+        if(formation==null){s.sendMessage(ChatColor.RED+"Formación inválida. Usa linea, columna, cuña o circulo.");return;}
+        MilitaryUnit unit=military.find(id).orElse(null);
+        if(unit==null){s.sendMessage(ChatColor.RED+"Unidad no encontrada.");return;}
+        int assigned=tactics.deploy(id,formation,player.getLocation());
+        if(assigned==0){s.sendMessage(ChatColor.RED+"La unidad no tiene NPC registrados.");return;}
+        save(s);
+        s.sendMessage(ChatColor.GREEN+"Formación "+formation.displayName()+" desplegada para "+assigned+" NPC.");
+        s.sendMessage(ChatColor.GRAY+"Los NPC recibirán posiciones individuales y avanzarán con el pathfinder de Paper.");
+    }
+
     private UUID parseId(CommandSender s,String value){try{return UUID.fromString(value);}catch(IllegalArgumentException ex){s.sendMessage(ChatColor.RED+"UUID inválido: "+value);return null;}}
     private void formationHelp(CommandSender s){
         s.sendMessage(ChatColor.GOLD+"Jerarquía militar AETHERIUM");
@@ -187,6 +203,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc formation leave <uuid_unidad> <uuid_npc>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc formation leader <uuid_unidad> <uuid_npc>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc formation order <uuid_unidad> <guardar|patrullar|detener>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc tactics <uuid_unidad> <linea|columna|cuña|circulo>");
         s.sendMessage(ChatColor.GRAY+"Tipos: escuadra, peloton, compania, batallon, regimiento, division, ejercito.");
     }
 
