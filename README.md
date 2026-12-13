@@ -1,5 +1,26 @@
 # AETHERIUM NPC LIFE
 
+## v1.4.0 — IA territorial propia
+- Se incorpora `TerritoryAiService`, independiente del combate general de NPC.
+- Las guarniciones ocupan puestos alrededor del objetivo y vuelven a ellos cuando no hay amenazas.
+- Detectan NPC registrados de la facción enemiga que participa en esa campaña, los persiguen dentro del radio territorial y los combaten.
+- Los objetivos se disputan por presencia real de NPC cargados: si solo una facción mantiene presencia, comienza el tiempo de captura; si aparecen ambas, la captura se disputa y se pausa.
+- Al mantenerse presencia sin oposición durante el tiempo configurado, el objetivo cambia automáticamente de controlador y se guarda en YAML.
+- La IA no ataca jugadores, no procesa entidades descargadas y trabaja en el hilo principal de Paper.
+- El procesamiento limita la cantidad de objetivos por ciclo para controlar el coste de CPU.
+
+### Configuración de IA territorial
+```yaml
+territory-ai:
+  enabled: true
+  tick-interval: 40
+  max-objectives-per-cycle: 12
+  capture-seconds: 20
+```
+
+**Alcance actual:** esta IA es una primera inteligencia territorial táctica: guarnición, puestos defensivos, detección de fuerzas rivales y captura disputada. No simula todavía suministros, moral, asedios, rutas estratégicas entre regiones, construcción de fortificaciones ni batallas fuera de entidades cargadas. El movimiento depende del pathfinder de Paper y de que los NPC estén materializados como mobs compatibles.
+
+
 ## v1.3.0 — Territorios y guarniciones
 - Cada objetivo estratégico ahora tiene un radio territorial configurable (8–256 bloques; predeterminado: 32).
 - Se puede asignar una unidad militar como guarnición de un objetivo y retirarla después.
