@@ -1,47 +1,42 @@
 # AETHERIUM NPC LIFE
 
-Plugin de NPC para AETHERIUM. Proyecto nuevo, independiente de los antiguos repositorios eliminados.
+Plugin modular de NPC para AETHERIUM — Paper 1.21.4 / Java 21.
 
-## Objetivo
-Sistema modular de personajes no jugadores para Paper 1.21.4 y Java 21:
-- Profesiones y progresión profesional.
-- Jerarquía militar separada de la calidad individual.
-- Aventureros, gremios y misiones.
-- Mercenarios, compañías y contratos.
-- NPC esclavizados como estado social ficticio configurable, con liberación y vías de autonomía.
-- Relaciones, familias, diálogo, autonomía y simulación del mundo.
-- Integración opcional con Citizens y API de AETHERIUM.
+## Version 0.2.0
+Esta versión añade:
+- Generación de NPC físicos como aldeanos persistentes.
+- Vinculación del perfil lógico con el UUID de la entidad.
+- Guardado de mundo y coordenadas de aparición.
+- Comandos para profesión, rango profesional, rango militar, calidad, facción y unidad.
+- Catálogos independientes para rangos profesionales, militares y calidad.
+- Citizens declarado como dependencia opcional futura; la generación actual funciona sin Citizens.
 
-Las deidades no se implementan como entidades NPC físicas.
+## Comandos
+- `/aenpc create <nombre> <profesion>`
+- `/aenpc spawn <uuid>` — genera el NPC en tu posición.
+- `/aenpc despawn <uuid>` — retira la entidad sin borrar su perfil.
+- `/aenpc list`
+- `/aenpc info <uuid>`
+- `/aenpc profession <uuid> <rango>`
+- `/aenpc military <uuid> <rango>`
+- `/aenpc quality <uuid> <rango>`
+- `/aenpc faction <uuid> <nombre>`
+- `/aenpc unit <uuid> <nombre>`
 
-## Estado
-**Versión 0.1.0 — Fundación del dominio y persistencia.**
+Permiso: `aetherium.npc.admin`.
 
-Esta versión inicia el modelo de datos y comandos administrativos. No representa todavía el sistema completo de simulación, combate, diálogos ni interfaces.
+## Separación de progresiones
+- Profesional: APRENDIZ, OFICIAL, EXPERTO, MAESTRO, GRAN_MAESTRO.
+- Militar: RECLUTA, SOLDADO, VETERANO, ELITE, SUBOFICIAL, OFICIAL, CAPITAN, COMANDANTE, GENERAL, ALTO_COMANDANTE.
+- Calidad: F, E, D, C, B, A, S, SS, SSS, SSS+, LEGENDARIO, MITICO.
 
-## Requisitos
-- Minecraft Java / Paper 1.21.4
-- Java 21
-- Gradle 8.10 o compatible
+Un rango militar no modifica la calidad de combate ni el rango profesional.
+
+## Persistencia
+Cada perfil se guarda en `plugins/Aetherium-NPC-LIFE/npcs/<uuid>.yml`.
+La entidad física actual es un aldeano de Bukkit; el renderizado avanzado, modelos, diálogos y comportamiento autónomo pertenecen a etapas posteriores.
 
 ## Compilar
 ```bash
 gradle clean build
 ```
-
-El JAR se genera en `build/libs/`.
-
-## Comandos iniciales
-- `/aenpc create <nombre> <profesion>`
-- `/aenpc list`
-- `/aenpc info <uuid>`
-- `/aenpc help`
-
-Permiso: `aetherium.npc.admin`
-
-## Principios de diseño
-1. Rango profesional, jerarquía militar y calidad son progresiones independientes.
-2. Los NPC conservan sus datos al reiniciar el servidor.
-3. Ningún servicio/API de pago es obligatorio.
-4. La simulación distante debe ser configurable y económica en recursos.
-5. Los módulos se integran mediante interfaces estables, evitando duplicar NPC o comandos de otros plugins.
