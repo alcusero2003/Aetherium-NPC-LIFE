@@ -1,5 +1,25 @@
 # AETHERIUM NPC LIFE
 
+## v1.5.0 — IA de mando estratégico
+- Se añade `StrategicCommandService`, una IA propia basada en reglas, sin API externa ni servicio de pago.
+- Cada unidad puede activar o desactivar su mando estratégico de forma independiente; queda persistido en YAML.
+- El comandante evalúa NPC aliados materializados y monstruos hostiles cercanos, y decide entre asalto, mantener posición o retirada según la relación de fuerzas.
+- Si las amenazas superan a la fuerza local, intenta solicitar apoyo a una unidad hermana cercana de la misma facción, activándola en posición defensiva.
+- Las decisiones incluyen fuerza estimada, amenazas, orden elegida, motivo y refuerzo solicitado.
+- Se registra cada cambio estratégico en `strategic-decisions.log`; también se puede consultar el estado de la última evaluación.
+- El ciclo estratégico es ligero, se ejecuta en el hilo principal y limita la frecuencia de evaluación por unidad.
+
+### Comandos de mando estratégico
+```
+/aenpc strategy enable <uuid_unidad>
+/aenpc strategy disable <uuid_unidad>
+/aenpc strategy status <uuid_unidad>
+/aenpc strategy log <uuid_unidad>
+/aenpc strategy log recent
+```
+**Alcance y límites:** esta primera IA de mando evalúa combates locales contra monstruos hostiles vanilla. No simula todavía inteligencia diplomática, moral, suministros reales, PvP, batallas entre facciones NPC ni rutas estratégicas entre objetivos de campaña. La solicitud de refuerzos se limita a unidades hermanas con comandante materializado y de la misma facción, dentro del rango configurado. La compilación CI no sustituye pruebas dentro de Paper 1.21.4.
+
+
 ## v1.4.0 — IA territorial propia
 - Se incorpora `TerritoryAiService`, independiente del combate general de NPC.
 - Las guarniciones ocupan puestos alrededor del objetivo y vuelven a ellos cuando no hay amenazas.
