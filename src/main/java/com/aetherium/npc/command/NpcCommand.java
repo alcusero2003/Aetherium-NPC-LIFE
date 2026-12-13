@@ -219,6 +219,7 @@ public final class NpcCommand implements CommandExecutor {
                 for (WarObjective objective : campaign.getObjectives()) {
                     s.sendMessage(ChatColor.GRAY + "- " + objective.getId() + ": " + objective.getName()
                             + " | control: " + (objective.getControlledBy().isBlank() ? "sin determinar" : objective.getControlledBy())
+                            + " | radio: " + objective.getRadius() + " | guarnición: " + (objective.getGarrisonUnitId() == null ? "ninguna" : objective.getGarrisonUnitId())
                             + " | " + objective.getWorld() + " "
                             + String.format("%.1f %.1f %.1f", objective.getX(), objective.getY(), objective.getZ()));
                 }
@@ -232,6 +233,38 @@ public final class NpcCommand implements CommandExecutor {
                     save(s);
                     s.sendMessage(ChatColor.GREEN + "Objetivo estratégico registrado en tu ubicación: " + objectiveName);
                 } else s.sendMessage(ChatColor.RED + "No se pudo añadir. Comprueba la campaña, el ID único y que no esté finalizada.");
+            }
+            case "radius" -> {
+                if (a.length < 5) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign radius <uuid> <id_objetivo> <8-256>"); return; }
+                UUID id = parseId(s, a[2]); if (id == null) return;
+                double radius;
+                try { radius = Double.parseDouble(a[4]); }
+                catch (NumberFormatException ex) { s.sendMessage(ChatColor.RED + "Radio inválido."); return; }
+                if (campaigns.setRadius(id, a[3], radius)) {
+                    save(s); s.sendMessage(ChatColor.GREEN + "Radio territorial actualizado a " + radius + " bloques.");
+                } else s.sendMessage(ChatColor.RED + "No se pudo cambiar. Usa un radio entre 8 y 256 y una campaña no finalizada.");
+            }
+            case "garrison", "guarnicion" -> {
+                if (a.length < 5) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign garrison <uuid_campaña> <id_objetivo> <uuid_unidad|quitar>"); return; }
+                UUID id = parseId(s, a[2]); if (id == null) return;
+                UUID unitId = null;
+                if (!a[4].equalsIgnoreCase("quitar") && !a[4].equalsIgnoreCase("remove")) {
+                    unitId = parseId(s, a[4]); if (unitId == null) return;
+                    if (military.find(unitId).isEmpty()) { s.sendMessage(ChatColor.RED + "Unidad militar no encontrada."); return; }
+                    MilitaryCampaign campaign = campaigns.find(id).orElse(null);
+                    if (campaign == null) { s.sendMessage(ChatColor.RED + "Campaña no encontrada."); return; }
+                    java.util.Set<UUID> members = military.allMembers(unitId);
+                    if (members.isEmpty()) { s.sendMessage(ChatColor.RED + "La unidad no tiene NPC asignados."); return; }
+                    for (UUID npcId : members) {
+                        NpcProfile member = repository.find(npcId).orElse(null);
+                        if (member == null || !campaign.isParticipant(member.getFaction())) {
+                            s.sendMessage(ChatColor.RED + "Todos los NPC de la guarnición deben pertenecer a una de las facciones de la campaña."); return;
+                        }
+                    }
+                }
+                if (campaigns.assignGarrison(id, a[3], unitId)) {
+                    save(s); s.sendMessage(ChatColor.GREEN + (unitId == null ? "Guarnición retirada del objetivo." : "Guarnición asignada: " + unitId));
+                } else s.sendMessage(ChatColor.RED + "No se pudo asignar la guarnición. Comprueba campaña y objetivo.");
             }
             case "control" -> {
                 if (a.length < 5) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign control <uuid> <id_objetivo> <faccion>"); return; }
@@ -265,8 +298,11 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW + "/aenpc campaign list | info <uuid>");
         s.sendMessage(ChatColor.YELLOW + "/aenpc campaign objective-add <uuid> <id> <nombre>");
         s.sendMessage(ChatColor.YELLOW + "/aenpc campaign control <uuid> <id_objetivo> <faccion>");
+        s.sendMessage(ChatColor.YELLOW + "/aenpc campaign radius <uuid> <id_objetivo> <8-256>");
+        s.sendMessage(ChatColor.YELLOW + "/aenpc campaign garrison <uuid> <id_objetivo> <uuid_unidad|quitar>");
         s.sendMessage(ChatColor.YELLOW + "/aenpc campaign truce|resume|end <uuid>");
-        s.sendMessage(ChatColor.GRAY + "Los objetivos se registran en tu ubicación; el control se asigna manualmente por administración.");
+        s.sendMessage(ChatColor.GRAY + "Los objetivos se registran en tu ubicación; el control se asigna manualmente.");
+        s.sendMessage(ChatColor.GRAY + "Las guarniciones deben pertenecer a una facción participante.");
     }
 
     private void combat(CommandSender s,String[] a){
