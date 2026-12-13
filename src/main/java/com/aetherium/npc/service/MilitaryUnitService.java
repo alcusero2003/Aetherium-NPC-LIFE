@@ -72,6 +72,20 @@ public final class MilitaryUnitService {
     public Optional<MilitaryUnit> unitForNpc(UUID npcId) {
         return units.all().stream().filter(unit -> unit.getMembers().contains(npcId)).findFirst();
     }
+    public List<MilitaryUnit> hierarchy(UUID unitId) {
+        List<MilitaryUnit> result = new ArrayList<>();
+        collectUnits(unitId, result, new HashSet<>());
+        return result;
+    }
+    private void collectUnits(UUID unitId, List<MilitaryUnit> result, Set<UUID> visited) {
+        if (!visited.add(unitId)) return;
+        MilitaryUnit unit = units.find(unitId).orElse(null);
+        if (unit == null) return;
+        result.add(unit);
+        for (MilitaryUnit child : units.all()) {
+            if (unitId.equals(child.getParentId())) collectUnits(child.getId(), result, visited);
+        }
+    }
     private void collectMembers(UUID unitId, Set<UUID> result, Set<UUID> visited) {
         if (!visited.add(unitId)) return;
         MilitaryUnit unit = units.find(unitId).orElse(null);
