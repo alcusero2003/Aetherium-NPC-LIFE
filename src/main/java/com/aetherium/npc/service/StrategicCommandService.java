@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
@@ -75,6 +76,18 @@ public final class StrategicCommandService {
 
     public Assessment assessment(UUID unitId) {
         return assessments.get(unitId);
+    }
+
+    public List<String> recentLog(int limit) {
+        Path log = plugin.getDataFolder().toPath().resolve("strategic-decisions.log");
+        try {
+            if (!Files.exists(log)) return List.of();
+            List<String> lines = Files.readAllLines(log);
+            return lines.stream().skip(Math.max(0, lines.size() - Math.max(1, limit))).toList();
+        } catch (IOException exception) {
+            plugin.getLogger().warning("No se pudo leer el registro estratégico: " + exception.getMessage());
+            return List.of();
+        }
     }
 
     private void tick() {
