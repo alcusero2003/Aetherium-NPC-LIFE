@@ -3,6 +3,7 @@ package com.aetherium.npc.storage;
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.NpcProfile;
 import com.aetherium.npc.model.Profession;
+import com.aetherium.npc.model.NpcOrderType;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -56,6 +57,11 @@ public final class NpcRepository {
                 profile.setX(yaml.getDouble("x"));
                 profile.setY(yaml.getDouble("y"));
                 profile.setZ(yaml.getDouble("z"));
+                profile.setOrderType(NpcOrderType.valueOf(yaml.getString("order.type", "IDLE")));
+                profile.setOrderWorld(yaml.getString("order.world"));
+                profile.setOrderX(yaml.getDouble("order.x"));
+                profile.setOrderY(yaml.getDouble("order.y"));
+                profile.setOrderZ(yaml.getDouble("order.z"));
                 profiles.put(id, profile);
             } catch (IllegalArgumentException exception) {
                 plugin.getLogger().warning("Se omitió el archivo NPC inválido: " + file.getName());
@@ -89,6 +95,11 @@ public final class NpcRepository {
             yaml.set("x", profile.getX());
             yaml.set("y", profile.getY());
             yaml.set("z", profile.getZ());
+            yaml.set("order.type", profile.getOrderType().name());
+            yaml.set("order.world", profile.getOrderWorld());
+            yaml.set("order.x", profile.getOrderX());
+            yaml.set("order.y", profile.getOrderY());
+            yaml.set("order.z", profile.getOrderZ());
             yaml.save(new File(folder, profile.getId() + ".yml"));
         }
     }
