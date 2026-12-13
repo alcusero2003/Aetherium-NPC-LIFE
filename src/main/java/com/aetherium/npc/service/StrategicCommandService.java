@@ -163,10 +163,11 @@ public final class StrategicCommandService {
             if (!Objects.equals(parentId, candidate.getParentId()) || candidate.getLeaderId() == null) continue;
             NpcProfile candidateLeader = profiles.find(candidate.getLeaderId()).orElse(null);
             if (candidateLeader == null || !candidateLeader.getFaction().equalsIgnoreCase(commander.getFaction())) continue;
-            boolean sameFaction = candidate.getMembers().stream()
+            Set<UUID> candidateMembers = military.allMembers(candidate.getId());
+            boolean sameFaction = !candidateMembers.isEmpty() && candidateMembers.stream()
                     .map(profiles::find).flatMap(java.util.Optional::stream)
                     .allMatch(member -> member.getFaction().equalsIgnoreCase(commander.getFaction()));
-            if (!sameFaction || candidate.getMembers().isEmpty()) continue;
+            if (!sameFaction) continue;
             Entity candidateEntity = entities.findEntity(candidateLeader).orElse(null);
             if (!(candidateEntity instanceof Mob mob) || !mob.isValid() || mob.isDead()
                     || mob.getWorld() != anchor.getWorld()) continue;
