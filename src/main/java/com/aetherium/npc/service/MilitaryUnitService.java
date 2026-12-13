@@ -69,6 +69,9 @@ public final class MilitaryUnitService {
         collectMembers(unitId, result, new HashSet<>());
         return result;
     }
+    public Optional<MilitaryUnit> unitForNpc(UUID npcId) {
+        return units.all().stream().filter(unit -> unit.getMembers().contains(npcId)).findFirst();
+    }
     private void collectMembers(UUID unitId, Set<UUID> result, Set<UUID> visited) {
         if (!visited.add(unitId)) return;
         MilitaryUnit unit = units.find(unitId).orElse(null);
