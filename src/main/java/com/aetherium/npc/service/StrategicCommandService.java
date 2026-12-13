@@ -94,7 +94,8 @@ public final class StrategicCommandService {
         long now = System.currentTimeMillis();
         for (MilitaryUnit unit : military.all()) {
             if (!unit.isStrategicAiEnabled() || now < nextEvaluation.getOrDefault(unit.getId(), 0L)) continue;
-            nextEvaluation.put(unit.getId(), now + 10000L);
+            long cooldown = Math.max(2000L, plugin.getConfig().getLong("strategic-ai.evaluation-cooldown-ms", 10000L));
+            nextEvaluation.put(unit.getId(), now + cooldown);
             evaluate(unit, now);
         }
     }
@@ -118,10 +119,11 @@ public final class StrategicCommandService {
             Entity entity = entities.findEntity(profile).orElse(null);
             if (!(entity instanceof LivingEntity living) || !living.isValid() || living.isDead()
                     || living.getWorld() != anchor.getWorld()) continue;
-            if (living.getLocation().distanceSquared(anchor) > 32.0 * 32.0) continue;
+            double detectionRange = Math.max(8.0, plugin.getConfig().getDouble("strategic-ai.detection-range", 24.0));
+            if (living.getLocation().distanceSquared(anchor) > detectionRange * detectionRange) continue;
             if (counted.add(memberId)) friendly++;
             if (living instanceof Mob mob) {
-                for (Entity nearby : mob.getNearbyEntities(24.0, 10.0, 24.0)) {
+                for (Entity nearby : mob.getNearbyEntities(detectionRange, Math.max(8.0, detectionRange / 2.0), detectionRange)) {
                     if (nearby instanceof Monster monster && monster.isValid() && !monster.isDead()
                             && counted.add(monster.getUniqueId())) hostile++;
                 }
@@ -168,7 +170,8 @@ public final class StrategicCommandService {
             Entity candidateEntity = entities.findEntity(candidateLeader).orElse(null);
             if (!(candidateEntity instanceof Mob mob) || !mob.isValid() || mob.isDead()
                     || mob.getWorld() != anchor.getWorld()) continue;
-            if (mob.getLocation().distanceSquared(anchor) > 32.0 * 32.0) continue;
+            double reinforcementRange = Math.max(8.0, plugin.getConfig().getDouble("strategic-ai.reinforcement-range", 32.0));
+            if (mob.getLocation().distanceSquared(anchor) > reinforcementRange * reinforcementRange) continue;
             combat.setBattleOrder(candidate.getId(), MilitaryBattleOrder.HOLD);
             return candidate.getId();
         }
