@@ -18,3 +18,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build plugin
         run: gradle clean build
+      - name: Upload plugin JAR
+        if: success() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aetherium-NPC-LIFE-${{ github.sha }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
