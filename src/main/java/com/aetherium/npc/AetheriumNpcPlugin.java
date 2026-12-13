@@ -3,6 +3,7 @@ package com.aetherium.npc;
 import com.aetherium.npc.command.NpcCommand;
 import com.aetherium.npc.service.NpcEntityService;
 import com.aetherium.npc.service.NpcProgressionService;
+import com.aetherium.npc.service.NpcOrderService;
 import com.aetherium.npc.storage.NpcRepository;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -13,6 +14,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private NpcRepository npcRepository;
     private NpcEntityService npcEntityService;
     private NpcProgressionService progressionService;
+    private NpcOrderService orderService;
 
     @Override
     public void onEnable() {
@@ -20,6 +22,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         npcRepository = new NpcRepository(this);
         npcEntityService = new NpcEntityService(this);
         progressionService = new NpcProgressionService();
+        orderService = new NpcOrderService(this, npcRepository);
         try {
             npcRepository.load();
         } catch (IOException exception) {
@@ -28,13 +31,15 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
             return;
         }
         Objects.requireNonNull(getCommand("aenpc")).setExecutor(
-                new NpcCommand(this, npcRepository, npcEntityService, progressionService));
+                new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService));
+        orderService.start();
         getLogger().info("AETHERIUM NPC LIFE v" + getPluginMeta().getVersion()
                 + " habilitado. Perfiles: " + npcRepository.size());
     }
 
     @Override
     public void onDisable() {
+        if (orderService != null) orderService.stop();
         if (npcRepository != null) {
             try {
                 npcRepository.save();
