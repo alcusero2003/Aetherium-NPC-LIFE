@@ -104,6 +104,76 @@ public final class NpcCommand implements CommandExecutor {
             default->s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
         }
     }
+
+    private void formation(CommandSender s,String[] a){
+        if(a.length<2){formationHelp(s);return;}
+        switch(a[1].toLowerCase()){
+            case "create"->{
+                if(a.length<4){s.sendMessage(ChatColor.YELLOW+"/aenpc formation create <nombre> <tipo> [uuid_padre]");return;}
+                MilitaryUnitType type=MilitaryUnitType.parse(a[3]).orElse(null);
+                if(type==null){s.sendMessage(ChatColor.RED+"Tipo inválido: escuadra, peloton, compania, batallon, regimiento, division o ejercito.");return;}
+                UUID parent=null;if(a.length>=5){parent=parseId(s,a[4]);if(parent==null)return;}
+                try{MilitaryUnit u=military.create(a[2],type,parent);save(s);
+                    s.sendMessage(ChatColor.GREEN+"Unidad creada: "+u.getName()+" | "+type.displayName()+" | ID: "+u.getId());
+                    s.sendMessage(ChatColor.GRAY+"Rango mínimo de su líder: "+type.minimumLeaderRank());
+                }catch(IllegalArgumentException ex){s.sendMessage(ChatColor.RED+(ex.getMessage().equals("UNIDAD_PADRE_NO_EXISTE")?"La unidad superior no existe.":"La unidad hija debe ser de un nivel inferior al de su unidad superior."));}
+            }
+            case "list"->{s.sendMessage(ChatColor.GOLD+"Formaciones militares: "+military.all().size());
+                for(MilitaryUnit u:military.all())s.sendMessage(ChatColor.GRAY+"- "+u.getName()+" | "+u.getType()+" | "+u.getMembers().size()+" miembros | "+u.getId());}
+            case "join"->{
+                if(a.length<4){s.sendMessage(ChatColor.YELLOW+"/aenpc formation join <uuid_unidad> <uuid_npc>");return;}
+                UUID uid=parseId(s,a[2]),nid=parseId(s,a[3]);if(uid==null||nid==null)return;
+                if(military.join(uid,nid)){save(s);s.sendMessage(ChatColor.GREEN+"NPC incorporado a la formación.");}
+                else s.sendMessage(ChatColor.RED+"No se encontró la unidad o el NPC.");
+            }
+            case "leave"->{
+                if(a.length<4){s.sendMessage(ChatColor.YELLOW+"/aenpc formation leave <uuid_unidad> <uuid_npc>");return;}
+                UUID uid=parseId(s,a[2]),nid=parseId(s,a[3]);if(uid==null||nid==null)return;
+                if(military.leave(uid,nid)){save(s);s.sendMessage(ChatColor.GREEN+"NPC retirado de la formación.");}
+                else s.sendMessage(ChatColor.RED+"Ese NPC no pertenece a esa unidad.");
+            }
+            case "leader"->{
+                if(a.length<4){s.sendMessage(ChatColor.YELLOW+"/aenpc formation leader <uuid_unidad> <uuid_npc>");return;}
+                UUID uid=parseId(s,a[2]),nid=parseId(s,a[3]);if(uid==null||nid==null)return;
+                if(military.setLeader(uid,nid)){save(s);s.sendMessage(ChatColor.GREEN+"Líder asignado. Rango mínimo: "+military.find(uid).orElseThrow().getType().minimumLeaderRank());}
+                else s.sendMessage(ChatColor.RED+"El NPC debe pertenecer a la unidad y tener el rango mínimo requerido.");
+            }
+            case "order"->{
+                if(a.length<4){s.sendMessage(ChatColor.YELLOW+"/aenpc formation order <uuid_unidad> <guardar|patrullar|detener>");return;}
+                UUID uid=parseId(s,a[2]);if(uid==null)return;
+                if(military.find(uid).isEmpty()){s.sendMessage(ChatColor.RED+"Unidad no encontrada.");return;}
+                NpcOrderType order=NpcOrderType.parse(a[3]).orElse(null);
+                if(order==null||order==NpcOrderType.FOLLOW){s.sendMessage(ChatColor.RED+"Orden no válida. Usa guardar, patrullar o detener.");return;}
+                Location point=s instanceof Player player?player.getLocation():null;
+                if(order!=NpcOrderType.IDLE&&point==null){s.sendMessage(ChatColor.RED+"Debes ejecutar esta orden dentro del juego.");return;}
+                int count=military.allMembers(uid).size();military.issueOrder(uid,order,point);save(s);
+                s.sendMessage(ChatColor.GREEN+"Orden colectiva "+order+" enviada a "+count+" NPC, incluidas sus unidades subordinadas.");
+            }
+            case "info"->{
+                if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc formation info <uuid_unidad>");return;}
+                UUID id=parseId(s,a[2]);if(id==null)return;MilitaryUnit u=military.find(id).orElse(null);
+                if(u==null){s.sendMessage(ChatColor.RED+"Unidad no encontrada.");return;}
+                s.sendMessage(ChatColor.GOLD+u.getName()+" | "+u.getType().displayName()+" ["+u.getId()+"]");
+                s.sendMessage(ChatColor.GRAY+"Superior: "+(u.getParentId()==null?"ninguno":u.getParentId()));
+                s.sendMessage(ChatColor.GRAY+"Líder: "+(u.getLeaderId()==null?"sin asignar":repository.find(u.getLeaderId()).map(NpcProfile::getName).orElse("NPC no encontrado")));
+                s.sendMessage(ChatColor.GRAY+"Miembros directos: "+u.getMembers().size()+" | total con subordinadas: "+military.allMembers(id).size());
+                s.sendMessage(ChatColor.GRAY+"Rango mínimo de líder: "+u.getType().minimumLeaderRank());
+            }
+            default->formationHelp(s);
+        }
+    }
+    private UUID parseId(CommandSender s,String value){try{return UUID.fromString(value);}catch(IllegalArgumentException ex){s.sendMessage(ChatColor.RED+"UUID inválido: "+value);return null;}}
+    private void formationHelp(CommandSender s){
+        s.sendMessage(ChatColor.GOLD+"Jerarquía militar AETHERIUM");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc formation create <nombre> <tipo> [uuid_padre]");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc formation list | info <uuid_unidad>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc formation join <uuid_unidad> <uuid_npc>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc formation leave <uuid_unidad> <uuid_npc>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc formation leader <uuid_unidad> <uuid_npc>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc formation order <uuid_unidad> <guardar|patrullar|detener>");
+        s.sendMessage(ChatColor.GRAY+"Tipos: escuadra, peloton, compania, batallon, regimiento, division, ejercito.");
+    }
+
     private NpcProfile find(CommandSender s,String[] a){
         if(a.length<2){s.sendMessage(ChatColor.YELLOW+"Debes indicar el UUID del NPC.");return null;}
         try{NpcProfile p=repository.find(UUID.fromString(a[1])).orElse(null);if(p==null)s.sendMessage(ChatColor.RED+"NPC no encontrado.");return p;}
