@@ -44,7 +44,10 @@ public final class NpcCombatService {
         nextAttack.clear();
     }
     public int engage(UUID unitId, boolean enabled) {
-        military.find(unitId).ifPresent(unit -> unit.setCombatEnabled(enabled));
+        military.find(unitId).ifPresent(unit -> {
+            unit.setCombatEnabled(enabled);
+            if (enabled) unit.setBattleOrder(MilitaryBattleOrder.ASSAULT);
+        });
         int changed = 0;
         for (UUID npcId : military.allMembers(unitId)) {
             NpcProfile profile = npcs.find(npcId).orElse(null);
@@ -58,6 +61,8 @@ public final class NpcCombatService {
         MilitaryUnit unit = military.find(unitId).orElse(null);
         if (unit == null || order == null) return false;
         unit.setBattleOrder(order);
+        if (order == MilitaryBattleOrder.ASSAULT || order == MilitaryBattleOrder.HOLD) unit.setCombatEnabled(true);
+        if (order == MilitaryBattleOrder.RETREAT) unit.setCombatEnabled(false);
         for (UUID npcId : military.allMembers(unitId)) {
             NpcProfile profile = npcs.find(npcId).orElse(null);
             if (profile != null && order == MilitaryBattleOrder.RETREAT) profile.setCombatEnabled(false);
