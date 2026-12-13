@@ -109,8 +109,7 @@ public final class NpcCommand implements CommandExecutor {
     private void route(CommandSender s,String[] a){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");
-        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
-        campaignHelp(s);return;}
+        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");return;}
         NpcProfile p=find(s,a);if(p==null)return;
         switch(a[2].toLowerCase()){
             case "add","agregar"->{
@@ -360,6 +359,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc order <uuid> <seguir|guardar|patrullar|detener>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
+        campaignHelp(s);
         formationHelp(s);
         s.sendMessage(ChatColor.GRAY+"Profesiones: "+Arrays.stream(Profession.values()).map(Enum::name).collect(Collectors.joining(", ")));
     }
