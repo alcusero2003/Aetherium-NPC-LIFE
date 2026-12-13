@@ -2,6 +2,24 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
+## v1.1.0 — Apoyo de retaguardia y operadores de asedio
+- **Operador de asedio:** pasa a ser una especialización de ataque a distancia de largo alcance (hasta 24 bloques), con proyectil más lento, mayor daño y cadencia más pausada. Es una conducta de combate con proyectil Bukkit; todavía no representa una catapulta, balista ni máquina de asedio construible.
+- **Ingeniero militar:** permanece cerca de su comandante, prioriza amenazas próximas a él y presta defensa local en vez de perseguir enemigos por todo el campo.
+- **Intendente:** acompaña al comandante a corta distancia y evita abandonar la retaguardia por amenazas lejanas; puede defenderse de enemigos que se acerquen.
+- **Domador de guerra:** acompaña al elemento de mando y responde a amenazas cercanas, como función de apoyo. La gestión real de monturas y bestias queda para una versión posterior.
+- **Mantener posición:** respeta el alcance extendido del operador de asedio.
+- Se conserva el filtro de objetivos: el combate automático solo selecciona monstruos hostiles, nunca jugadores.
+
+### Roles incorporados a la conducta táctica
+```
+/aenpc role <uuid_npc> ingeniero
+/aenpc role <uuid_npc> operador_de_asedio
+/aenpc role <uuid_npc> intendente
+/aenpc role <uuid_npc> domador
+```
+
+**Límites:** el ingeniero no construye fortificaciones automáticamente; el operador de asedio usa un proyectil Bukkit y no crea máquinas ni destruye bloques; el domador todavía no invoca ni administra monturas. La compilación CI no sustituye una prueba dentro de Paper 1.21.4.
+
 ## v1.0.0 — Conducta de combate por especialización
 - **Arqueros, ballesteros y magos de guerra:** mantienen una distancia de combate, retroceden si el enemigo se acerca demasiado y buscan una posición de tiro si queda fuera de alcance.
 - **Caballería:** intenta rodear al objetivo por un flanco antes de entrar en alcance de ataque.
