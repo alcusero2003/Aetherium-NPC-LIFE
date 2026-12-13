@@ -24,6 +24,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private MilitaryCampaignRepository campaignRepository;
     private MilitaryCampaignService campaignService;
     private com.aetherium.npc.service.TerritoryAiService territoryAiService;
+    private com.aetherium.npc.service.StrategicCommandService strategicCommandService;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -46,11 +47,13 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         combatService = new com.aetherium.npc.service.NpcCombatService(this, militaryUnitService, npcRepository, npcEntityService);
         campaignService = new MilitaryCampaignService(campaignRepository);
         territoryAiService = new com.aetherium.npc.service.TerritoryAiService(this, campaignService, militaryUnitService, npcRepository, npcEntityService);
+        strategicCommandService = new com.aetherium.npc.service.StrategicCommandService(this, militaryUnitService, npcRepository, npcEntityService, combatService);
         Objects.requireNonNull(getCommand("aenpc")).setExecutor(
-                new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService));
+                new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService));
         orderService.start();
         combatService.start();
         territoryAiService.start();
+        strategicCommandService.start();
         getLogger().info("AETHERIUM NPC LIFE v" + getPluginMeta().getVersion()
                 + " habilitado. Perfiles: " + npcRepository.size()
                 + " | unidades militares: " + militaryUnitRepository.all().size()
@@ -61,6 +64,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         if (orderService != null) orderService.stop();
         if (combatService != null) combatService.stop();
         if (territoryAiService != null) territoryAiService.stop();
+        if (strategicCommandService != null) strategicCommandService.stop();
         try {
             if (npcRepository != null) npcRepository.save();
             if (militaryUnitRepository != null) militaryUnitRepository.save();
