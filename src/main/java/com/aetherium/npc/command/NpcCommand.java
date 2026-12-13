@@ -40,7 +40,7 @@ public final class NpcCommand implements CommandExecutor {
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");
             case "role-list"->roleList(sender);
             case "quality"->setRank(sender,args,"quality");case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
-            case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);
+            case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);
             default->help(sender);
         }return true;
     }
@@ -107,7 +107,8 @@ public final class NpcCommand implements CommandExecutor {
     }
     private void route(CommandSender s,String[] a){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
-        s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");return;}
+        s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");return;}
         NpcProfile p=find(s,a);if(p==null)return;
         switch(a[2].toLowerCase()){
             case "add","agregar"->{
@@ -199,6 +200,21 @@ public final class NpcCommand implements CommandExecutor {
         if(enabled)s.sendMessage(ChatColor.GRAY+"Atacarán monstruos hostiles cercanos; no atacan jugadores.");
     }
 
+
+    private void battle(CommandSender s,String[] a){
+        if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");return;}
+        UUID id=parseId(s,a[1]);if(id==null)return;
+        MilitaryUnit unit=military.find(id).orElse(null);
+        if(unit==null){s.sendMessage(ChatColor.RED+"Unidad no encontrada.");return;}
+        MilitaryBattleOrder order=MilitaryBattleOrder.parse(a[2]).orElse(null);
+        if(order==null){s.sendMessage(ChatColor.RED+"Orden inválida. Usa asalto, mantener o retirada.");return;}
+        combat.setBattleOrder(id,order);save(s);
+        s.sendMessage(ChatColor.GREEN+"Orden de batalla "+order.displayName()+" asignada a "+military.allMembers(id).size()+" NPC (incluidas unidades subordinadas).");
+        if(order==MilitaryBattleOrder.RETREAT)s.sendMessage(ChatColor.GRAY+"La unidad dejará de atacar y buscará alejarse de los monstruos cercanos.");
+        else if(order==MilitaryBattleOrder.HOLD)s.sendMessage(ChatColor.GRAY+"La unidad atacará únicamente amenazas que se acerquen a su posición.");
+        else s.sendMessage(ChatColor.GRAY+"La unidad coordinará el objetivo usando el líder asignado.");
+    }
+
     private void tactics(CommandSender s,String[] a){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc tactics <uuid_unidad> <linea|columna|cuña|circulo>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");return;}
@@ -225,6 +241,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc formation leader <uuid_unidad> <uuid_npc>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc formation order <uuid_unidad> <guardar|patrullar|detener>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc tactics <uuid_unidad> <linea|columna|cuña|circulo>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
         s.sendMessage(ChatColor.GRAY+"Tipos: escuadra, peloton, compania, batallon, regimiento, division, ejercito.");
     }
 
@@ -254,6 +271,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc faction <uuid> <nombre> | unit <uuid> <nombre>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc order <uuid> <seguir|guardar|patrullar|detener>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
         formationHelp(s);
         s.sendMessage(ChatColor.GRAY+"Profesiones: "+Arrays.stream(Profession.values()).map(Enum::name).collect(Collectors.joining(", ")));
     }
