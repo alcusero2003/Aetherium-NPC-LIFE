@@ -25,10 +25,11 @@ public final class NpcCommand implements CommandExecutor {
     private final MilitaryUnitService military;
     private final com.aetherium.npc.service.TacticalFormationService tactics;
     private final com.aetherium.npc.service.NpcCombatService combat;
+    private final com.aetherium.npc.service.MilitaryCampaignService campaigns;
 
     public NpcCommand(AetheriumNpcPlugin plugin,NpcRepository repository,NpcEntityService entities,
-                      NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military, com.aetherium.npc.service.NpcCombatService combat){
-        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;this.combat=combat;this.tactics=new com.aetherium.npc.service.TacticalFormationService(military,repository,orders);
+                      NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military, com.aetherium.npc.service.NpcCombatService combat, com.aetherium.npc.service.MilitaryCampaignService campaigns){
+        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;this.combat=combat;this.campaigns=campaigns;this.tactics=new com.aetherium.npc.service.TacticalFormationService(military,repository,orders);
     }
 
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
@@ -40,7 +41,7 @@ public final class NpcCommand implements CommandExecutor {
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");
             case "role-list"->roleList(sender);
             case "quality"->setRank(sender,args,"quality");case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
-            case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);
+            case "unit"->setText(sender,args,false);case "campaign"->campaign(sender,args);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);
             default->help(sender);
         }return true;
     }
@@ -108,7 +109,8 @@ public final class NpcCommand implements CommandExecutor {
     private void route(CommandSender s,String[] a){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");
-        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");return;}
+        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
+        campaignHelp(s);return;}
         NpcProfile p=find(s,a);if(p==null)return;
         switch(a[2].toLowerCase()){
             case "add","agregar"->{
@@ -182,6 +184,92 @@ public final class NpcCommand implements CommandExecutor {
             default->formationHelp(s);
         }
     }
+
+    private void campaign(CommandSender s, String[] a) {
+        if (a.length < 2) { campaignHelp(s); return; }
+        switch (a[1].toLowerCase()) {
+            case "create" -> {
+                if (a.length < 5) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign create <nombre> <faccion_atacante> <faccion_defensora>"); return; }
+                try {
+                    MilitaryCampaign created = campaigns.create(a[2], a[3], a[4]);
+                    save(s);
+                    s.sendMessage(ChatColor.GREEN + "Campaña creada: " + created.getName() + " | ID: " + created.getId());
+                    s.sendMessage(ChatColor.GRAY + created.getAttackingFaction() + " contra " + created.getDefendingFaction());
+                } catch (IllegalArgumentException ex) {
+                    s.sendMessage(ChatColor.RED + "Las facciones deben ser distintas y los datos no pueden estar vacíos.");
+                }
+            }
+            case "list" -> {
+                s.sendMessage(ChatColor.GOLD + "Campañas militares: " + campaigns.all().size());
+                for (MilitaryCampaign campaign : campaigns.all()) {
+                    s.sendMessage(ChatColor.GRAY + "- " + campaign.getName() + " | "
+                            + campaign.getAttackingFaction() + " vs " + campaign.getDefendingFaction()
+                            + " | " + campaign.getStatus().displayName() + " | " + campaign.getId());
+                }
+            }
+            case "info" -> {
+                if (a.length < 3) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign info <uuid>"); return; }
+                UUID id = parseId(s, a[2]); if (id == null) return;
+                MilitaryCampaign campaign = campaigns.find(id).orElse(null);
+                if (campaign == null) { s.sendMessage(ChatColor.RED + "Campaña no encontrada."); return; }
+                s.sendMessage(ChatColor.GOLD + campaign.getName() + " [" + campaign.getId() + "]");
+                s.sendMessage(ChatColor.GRAY + "Atacante: " + campaign.getAttackingFaction()
+                        + " | Defensor: " + campaign.getDefendingFaction()
+                        + " | Estado: " + campaign.getStatus().displayName());
+                s.sendMessage(ChatColor.GRAY + "Objetivos registrados: " + campaign.getObjectives().size());
+                for (WarObjective objective : campaign.getObjectives()) {
+                    s.sendMessage(ChatColor.GRAY + "- " + objective.getId() + ": " + objective.getName()
+                            + " | control: " + (objective.getControlledBy().isBlank() ? "sin determinar" : objective.getControlledBy())
+                            + " | " + objective.getWorld() + " "
+                            + String.format("%.1f %.1f %.1f", objective.getX(), objective.getY(), objective.getZ()));
+                }
+            }
+            case "objective-add" -> {
+                if (a.length < 5) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign objective-add <uuid> <id_objetivo> <nombre>"); return; }
+                if (!(s instanceof Player player)) { s.sendMessage(ChatColor.RED + "Debes ejecutar esto dentro del juego."); return; }
+                UUID id = parseId(s, a[2]); if (id == null) return;
+                String objectiveName = String.join(" ", Arrays.copyOfRange(a, 4, a.length));
+                if (campaigns.addObjective(id, a[3], objectiveName, player.getLocation())) {
+                    save(s);
+                    s.sendMessage(ChatColor.GREEN + "Objetivo estratégico registrado en tu ubicación: " + objectiveName);
+                } else s.sendMessage(ChatColor.RED + "No se pudo añadir. Comprueba la campaña, el ID único y que no esté finalizada.");
+            }
+            case "control" -> {
+                if (a.length < 5) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign control <uuid> <id_objetivo> <faccion>"); return; }
+                UUID id = parseId(s, a[2]); if (id == null) return;
+                if (campaigns.setController(id, a[3], a[4])) {
+                    save(s);
+                    s.sendMessage(ChatColor.GREEN + "Control del objetivo " + a[3] + " actualizado a " + a[4] + ".");
+                } else s.sendMessage(ChatColor.RED + "No se pudo cambiar el control: campaña activa, objetivo existente y facción participante son obligatorios.");
+            }
+            case "truce", "tregua" -> changeCampaignStatus(s, a, CampaignStatus.TRUCE);
+            case "resume", "reanudar" -> changeCampaignStatus(s, a, CampaignStatus.ACTIVE);
+            case "end", "finalizar" -> changeCampaignStatus(s, a, CampaignStatus.ENDED);
+            default -> campaignHelp(s);
+        }
+    }
+
+    private void changeCampaignStatus(CommandSender s, String[] a, CampaignStatus status) {
+        if (a.length < 3) { s.sendMessage(ChatColor.YELLOW + "/aenpc campaign " + status.name().toLowerCase() + " <uuid>"); return; }
+        UUID id = parseId(s, a[2]); if (id == null) return;
+        if (!campaigns.setStatus(id, status)) {
+            s.sendMessage(ChatColor.RED + "No se pudo cambiar el estado. Comprueba el UUID; una campaña finalizada no puede reabrirse.");
+            return;
+        }
+        save(s);
+        s.sendMessage(ChatColor.GREEN + "Estado de campaña actualizado: " + status.displayName() + ".");
+    }
+
+    private void campaignHelp(CommandSender s) {
+        s.sendMessage(ChatColor.GOLD + "Campañas militares AETHERIUM");
+        s.sendMessage(ChatColor.YELLOW + "/aenpc campaign create <nombre> <faccion_atacante> <faccion_defensora>");
+        s.sendMessage(ChatColor.YELLOW + "/aenpc campaign list | info <uuid>");
+        s.sendMessage(ChatColor.YELLOW + "/aenpc campaign objective-add <uuid> <id> <nombre>");
+        s.sendMessage(ChatColor.YELLOW + "/aenpc campaign control <uuid> <id_objetivo> <faccion>");
+        s.sendMessage(ChatColor.YELLOW + "/aenpc campaign truce|resume|end <uuid>");
+        s.sendMessage(ChatColor.GRAY + "Los objetivos se registran en tu ubicación; el control se asigna manualmente por administración.");
+    }
+
     private void combat(CommandSender s,String[] a){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");return;}
         UUID id=parseId(s,a[1]);if(id==null)return;
@@ -261,7 +349,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.GRAY+"Orden: "+p.getOrderType()+" | ruta: "+p.getRoutePoints().size()+" puntos");
         s.sendMessage(ChatColor.GRAY+"Entidad: "+(p.getEntityId()==null?"no generada":p.getEntityId()));
     }
-    private void save(CommandSender s){try{repository.save();military.save();}catch(IOException ex){s.sendMessage(ChatColor.RED+"Error guardando datos: "+ex.getMessage());plugin.getLogger().severe("Error guardando datos NPC: "+ex.getMessage());}}
+    private void save(CommandSender s){try{repository.save();military.save();campaigns.save();}catch(IOException ex){s.sendMessage(ChatColor.RED+"Error guardando datos: "+ex.getMessage());plugin.getLogger().severe("Error guardando datos NPC: "+ex.getMessage());}}
     private void help(CommandSender s){
         s.sendMessage(ChatColor.GOLD+"AETHERIUM NPC LIFE v"+plugin.getPluginMeta().getVersion());
         s.sendMessage(ChatColor.YELLOW+"/aenpc create <nombre> <profesion> | list | info <uuid>");
