@@ -3,6 +3,7 @@ package com.aetherium.npc.command;
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.*;
 import com.aetherium.npc.service.NpcEntityService;
+import com.aetherium.npc.service.MilitaryUnitService;
 import com.aetherium.npc.service.NpcProgressionService;
 import com.aetherium.npc.service.NpcOrderService;
 import com.aetherium.npc.storage.NpcRepository;
@@ -21,10 +22,11 @@ public final class NpcCommand implements CommandExecutor {
     private final NpcEntityService entities;
     private final NpcProgressionService progression;
     private final NpcOrderService orders;
+    private final MilitaryUnitService military;
 
     public NpcCommand(AetheriumNpcPlugin plugin,NpcRepository repository,NpcEntityService entities,
-                      NpcProgressionService progression,NpcOrderService orders){
-        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;
+                      NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military){
+        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;
     }
 
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
@@ -35,7 +37,7 @@ public final class NpcCommand implements CommandExecutor {
             case "spawn"->spawn(sender,args);case "despawn"->despawn(sender,args);
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");
             case "quality"->setRank(sender,args,"quality");case "faction"->setText(sender,args,true);
-            case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);
+            case "unit"->setText(sender,args,false);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);
             default->help(sender);
         }return true;
     }
@@ -118,7 +120,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.GRAY+"Orden: "+p.getOrderType()+" | ruta: "+p.getRoutePoints().size()+" puntos");
         s.sendMessage(ChatColor.GRAY+"Entidad: "+(p.getEntityId()==null?"no generada":p.getEntityId()));
     }
-    private void save(CommandSender s){try{repository.save();}catch(IOException ex){s.sendMessage(ChatColor.RED+"Error guardando datos: "+ex.getMessage());plugin.getLogger().severe("Error guardando datos NPC: "+ex.getMessage());}}
+    private void save(CommandSender s){try{repository.save();military.save();}catch(IOException ex){s.sendMessage(ChatColor.RED+"Error guardando datos: "+ex.getMessage());plugin.getLogger().severe("Error guardando datos NPC: "+ex.getMessage());}}
     private void help(CommandSender s){
         s.sendMessage(ChatColor.GOLD+"AETHERIUM NPC LIFE v"+plugin.getPluginMeta().getVersion());
         s.sendMessage(ChatColor.YELLOW+"/aenpc create <nombre> <profesion> | list | info <uuid>");
@@ -127,6 +129,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc faction <uuid> <nombre> | unit <uuid> <nombre>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc order <uuid> <seguir|guardar|patrullar|detener>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
+        formationHelp(s);
         s.sendMessage(ChatColor.GRAY+"Profesiones: "+Arrays.stream(Profession.values()).map(Enum::name).collect(Collectors.joining(", ")));
     }
 }
