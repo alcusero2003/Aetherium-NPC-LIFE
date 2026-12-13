@@ -42,9 +42,17 @@ public final class MilitaryCampaignRepository {
                     if (oid instanceof String objectiveId && name instanceof String objectiveName
                             && world instanceof String worldName && x instanceof Number nx
                             && yy instanceof Number ny && z instanceof Number nz) {
-                        campaign.addObjective(new WarObjective(objectiveId, objectiveName, worldName,
+                        WarObjective objective = new WarObjective(objectiveId, objectiveName, worldName,
                                 nx.doubleValue(), ny.doubleValue(), nz.doubleValue(),
-                                owner instanceof String faction ? faction : ""));
+                                owner instanceof String faction ? faction : "");
+                        Object radius = row.get("radius");
+                        if (radius instanceof Number number) objective.setRadius(number.doubleValue());
+                        Object garrison = row.get("garrison-unit");
+                        if (garrison instanceof String unitId) {
+                            try { objective.setGarrisonUnitId(UUID.fromString(unitId)); }
+                            catch (IllegalArgumentException ignored) { plugin.getLogger().warning("Guarnición inválida en objetivo " + objectiveId); }
+                        }
+                        campaign.addObjective(objective);
                     }
                 }
                 campaigns.put(id, campaign);
@@ -73,6 +81,8 @@ public final class MilitaryCampaignRepository {
                 row.put("y", objective.getY());
                 row.put("z", objective.getZ());
                 row.put("controlled-by", objective.getControlledBy());
+                row.put("radius", objective.getRadius());
+                row.put("garrison-unit", objective.getGarrisonUnitId() == null ? null : objective.getGarrisonUnitId().toString());
                 rows.add(row);
             }
             y.set("objectives", rows);
