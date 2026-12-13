@@ -1,42 +1,41 @@
 # AETHERIUM NPC LIFE
 
-Plugin modular de NPC para AETHERIUM — Paper 1.21.4 / Java 21.
+Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
-## Version 0.2.0
-Esta versión añade:
-- Generación de NPC físicos como aldeanos persistentes.
-- Vinculación del perfil lógico con el UUID de la entidad.
-- Guardado de mundo y coordenadas de aparición.
-- Comandos para profesión, rango profesional, rango militar, calidad, facción y unidad.
-- Catálogos independientes para rangos profesionales, militares y calidad.
-- Citizens declarado como dependencia opcional futura; la generación actual funciona sin Citizens.
+## v0.3.0
+- Órdenes persistentes: FOLLOW, GUARD, PATROL e IDLE.
+- El motor procesa órdenes cada segundo y usa el pathfinder de Paper.
+- Las órdenes conservan mundo y coordenadas en los perfiles YAML.
+- /aenpc order <uuid> <seguir|guardar|patrullar|detener>
+- /aenpc info muestra la orden actual.
+
+## v0.2.0
+- Perfiles persistentes y entidades aldeano vinculadas por UUID.
+- Rangos profesionales, militares y de calidad separados.
+- Facción y unidad.
 
 ## Comandos
-- `/aenpc create <nombre> <profesion>`
-- `/aenpc spawn <uuid>` — genera el NPC en tu posición.
-- `/aenpc despawn <uuid>` — retira la entidad sin borrar su perfil.
-- `/aenpc list`
-- `/aenpc info <uuid>`
-- `/aenpc profession <uuid> <rango>`
-- `/aenpc military <uuid> <rango>`
-- `/aenpc quality <uuid> <rango>`
-- `/aenpc faction <uuid> <nombre>`
-- `/aenpc unit <uuid> <nombre>`
-
-Permiso: `aetherium.npc.admin`.
-
-## Separación de progresiones
-- Profesional: APRENDIZ, OFICIAL, EXPERTO, MAESTRO, GRAN_MAESTRO.
-- Militar: RECLUTA, SOLDADO, VETERANO, ELITE, SUBOFICIAL, OFICIAL, CAPITAN, COMANDANTE, GENERAL, ALTO_COMANDANTE.
-- Calidad: F, E, D, C, B, A, S, SS, SSS, SSS+, LEGENDARIO, MITICO.
-
-Un rango militar no modifica la calidad de combate ni el rango profesional.
-
-## Persistencia
-Cada perfil se guarda en `plugins/Aetherium-NPC-LIFE/npcs/<uuid>.yml`.
-La entidad física actual es un aldeano de Bukkit; el renderizado avanzado, modelos, diálogos y comportamiento autónomo pertenecen a etapas posteriores.
-
-## Compilar
-```bash
-gradle clean build
 ```
+/aenpc create <nombre> <profesion>
+/aenpc list
+/aenpc info <uuid>
+/aenpc spawn <uuid>
+/aenpc despawn <uuid>
+/aenpc profession <uuid> <rango>
+/aenpc military <uuid> <rango>
+/aenpc quality <uuid> <rango>
+/aenpc faction <uuid> <nombre>
+/aenpc unit <uuid> <nombre>
+/aenpc order <uuid> <seguir|guardar|patrullar|detener>
+```
+
+Las órdenes requieren que el NPC tenga una entidad materializada. Para FOLLOW, quien asigna la orden queda como propietario de seguimiento. GUARD y PATROL usan la ubicación del administrador como punto de referencia; en esta primera iteración PATROL es un punto de patrulla/retorno, no una ruta de varios nodos.
+
+## Próximas etapas
+- Rutas de patrulla con múltiples puntos y escuadrones.
+- Tareas profesionales con producción e inventarios.
+- Contratos de aventureros y mercenarios.
+- Sistema social, familias, autonomía y liberación.
+- Integración opcional real con Citizens y capas visuales futuras.
+
+Citizens figura como soft-dependencia opcional, pero su API aún no está integrada. Los aldeanos actuales son entidades Bukkit/Paper genéricas.
