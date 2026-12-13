@@ -8,6 +8,8 @@ public final class WarObjective {
     private final double y;
     private final double z;
     private String controlledBy;
+    private double radius = 32.0;
+    private java.util.UUID garrisonUnitId;
 
     public WarObjective(String id, String name, String world, double x, double y, double z, String controlledBy) {
         this.id = id;
@@ -25,5 +27,9 @@ public final class WarObjective {
     public double getY() { return y; }
     public double getZ() { return z; }
     public String getControlledBy() { return controlledBy; }
+    public double getRadius() { return radius; }
+    public java.util.UUID getGarrisonUnitId() { return garrisonUnitId; }
+    public void setRadius(double radius) { this.radius = Math.max(8.0, Math.min(256.0, radius)); }
+    public void setGarrisonUnitId(java.util.UUID id) { this.garrisonUnitId = id; }
     public void setControlledBy(String faction) { this.controlledBy = faction == null ? "" : faction; }
 }
