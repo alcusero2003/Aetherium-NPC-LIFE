@@ -1,5 +1,21 @@
 # AETHERIUM NPC LIFE
 
+## v1.3.0 — Territorios y guarniciones
+- Cada objetivo estratégico ahora tiene un radio territorial configurable (8–256 bloques; predeterminado: 32).
+- Se puede asignar una unidad militar como guarnición de un objetivo y retirarla después.
+- La asignación valida que la unidad exista, tenga miembros y que todos sus NPC pertenezcan a una de las facciones participantes de la campaña.
+- Radio y guarnición se guardan junto con el objetivo en YAML y sobreviven reinicios.
+- La inspección de campaña muestra radio territorial y UUID de guarnición.
+
+### Comandos territoriales
+```
+/aenpc campaign radius <uuid_campaña> <id_objetivo> <8-256>
+/aenpc campaign garrison <uuid_campaña> <id_objetivo> <uuid_unidad|quitar>
+```
+
+**Límites:** el radio define el área estratégica y permite organizar defensas, pero esta versión todavía no captura territorios automáticamente, no detecta presencia enemiga, no crea fronteras visuales ni inicia combates entre facciones. El control sigue siendo administrativo. Las guarniciones quedan registradas, pero todavía no reciben IA exclusiva de defensa territorial.
+
+
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
 ## v1.2.0 — Campañas militares y objetivos estratégicos
