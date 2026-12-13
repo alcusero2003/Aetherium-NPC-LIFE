@@ -2,6 +2,24 @@
 
 Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 
+## v0.8.0 — Combate táctico básico por unidades
+- Activación y desactivación persistente del estado de combate por unidad, incluyendo sus subordinadas.
+- Los NPC activos detectan monstruos hostiles cercanos en un radio de 18 bloques y usan el pathfinder de Paper para acercarse.
+- Infantería y roles cuerpo a cuerpo realizan ataques con daño ajustado por especialización.
+- Arqueros, ballesteros y magos de guerra disparan proyectiles con tiempos de recarga propios.
+- El sistema no selecciona jugadores como objetivos; el combate automático se limita a monstruos hostiles.
+- Solo procesa entidades cargadas y ejecuta un ciclo ligero cada 10 ticks; no crea una tarea por NPC.
+- El estado de combate se guarda en cada perfil y en el archivo de la unidad. Las unidades antiguas cargan con combate desactivado.
+
+### Comandos de combate
+```
+/aenpc combat <uuid_unidad> <activar|desactivar>
+/aenpc tactics <uuid_unidad> <linea|columna|cuña|circulo>
+```
+Activa el combate después de desplegar una unidad. Para detenerlo, desactívalo. Los NPC deben estar materializados y tener camino navegable.
+
+**Límite de esta entrega:** es una primera IA de combate contra monstruos vanilla, no una simulación completa de guerra. Todavía no hay selección de objetivos por comandante, combate entre ejércitos, habilidades mágicas reales, animaciones, equipo/armas por clase, curación automática, moral, bajas estratégicas ni órdenes de asalto/retirada. El rol de mago de guerra usa un proyectil básico como marcador visual, no un sistema de hechicería final.
+
 ## v0.7.0 — Posicionamiento táctico y formaciones de batalla
 - Formaciones configurables por unidad: línea, columna, cuña y círculo defensivo.
 - La formación elegida se guarda en el archivo YAML de la unidad y sobrevive reinicios.
