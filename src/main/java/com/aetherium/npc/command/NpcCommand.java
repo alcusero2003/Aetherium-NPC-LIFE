@@ -26,10 +26,11 @@ public final class NpcCommand implements CommandExecutor {
     private final com.aetherium.npc.service.TacticalFormationService tactics;
     private final com.aetherium.npc.service.NpcCombatService combat;
     private final com.aetherium.npc.service.MilitaryCampaignService campaigns;
+    private final com.aetherium.npc.service.StrategicCommandService strategic;
 
     public NpcCommand(AetheriumNpcPlugin plugin,NpcRepository repository,NpcEntityService entities,
-                      NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military, com.aetherium.npc.service.NpcCombatService combat, com.aetherium.npc.service.MilitaryCampaignService campaigns){
-        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;this.combat=combat;this.campaigns=campaigns;this.tactics=new com.aetherium.npc.service.TacticalFormationService(military,repository,orders);
+                      NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military, com.aetherium.npc.service.NpcCombatService combat, com.aetherium.npc.service.MilitaryCampaignService campaigns, com.aetherium.npc.service.StrategicCommandService strategic){
+        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;this.combat=combat;this.campaigns=campaigns;this.strategic=strategic;this.tactics=new com.aetherium.npc.service.TacticalFormationService(military,repository,orders);
     }
 
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
@@ -41,7 +42,7 @@ public final class NpcCommand implements CommandExecutor {
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");
             case "role-list"->roleList(sender);
             case "quality"->setRank(sender,args,"quality");case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
-            case "unit"->setText(sender,args,false);case "campaign"->campaign(sender,args);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);
+            case "unit"->setText(sender,args,false);case "campaign"->campaign(sender,args);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);case "strategy"->strategy(sender,args);
             default->help(sender);
         }return true;
     }
@@ -109,7 +110,8 @@ public final class NpcCommand implements CommandExecutor {
     private void route(CommandSender s,String[] a){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");
-        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");return;}
+        s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc strategy <enable|disable|status|log> <uuid_unidad>");return;}
         NpcProfile p=find(s,a);if(p==null)return;
         switch(a[2].toLowerCase()){
             case "add","agregar"->{
@@ -338,6 +340,56 @@ public final class NpcCommand implements CommandExecutor {
         else s.sendMessage(ChatColor.GRAY+"La unidad coordinará el objetivo usando el líder asignado.");
     }
 
+    private void strategy(CommandSender s, String[] a) {
+        if (a.length < 3) {
+            s.sendMessage(ChatColor.YELLOW + "/aenpc strategy <enable|disable|status|log> <uuid_unidad>");
+            return;
+        }
+        String action = a[1].toLowerCase();
+        if (action.equals("log") && a.length == 3 && a[2].equalsIgnoreCase("recent")) {
+            s.sendMessage(ChatColor.GOLD + "Últimas decisiones estratégicas:");
+            for (String line : strategic.recentLog(8)) s.sendMessage(ChatColor.GRAY + line);
+            return;
+        }
+        UUID id = parseId(s, a[2]);
+        if (id == null) return;
+        MilitaryUnit unit = military.find(id).orElse(null);
+        if (unit == null) { s.sendMessage(ChatColor.RED + "Unidad no encontrada."); return; }
+        switch (action) {
+            case "enable", "activar" -> {
+                strategic.setEnabled(id, true); save(s);
+                s.sendMessage(ChatColor.GREEN + "IA estratégica activada para " + unit.getName() + ".");
+                s.sendMessage(ChatColor.GRAY + "El comandante evaluará fuerzas y amenazas, decidirá órdenes y podrá solicitar refuerzos cercanos.");
+            }
+            case "disable", "desactivar" -> {
+                strategic.setEnabled(id, false); save(s);
+                s.sendMessage(ChatColor.YELLOW + "IA estratégica desactivada para " + unit.getName() + ".");
+            }
+            case "status", "estado" -> {
+                s.sendMessage(ChatColor.GOLD + "Mando estratégico: " + unit.getName());
+                s.sendMessage(ChatColor.GRAY + "IA: " + (unit.isStrategicAiEnabled() ? "ACTIVA" : "INACTIVA")
+                        + " | orden actual: " + unit.getBattleOrder().displayName());
+                var assessment = strategic.assessment(id);
+                if (assessment == null) s.sendMessage(ChatColor.GRAY + "Aún no hay evaluación; el comandante debe estar materializado.");
+                else {
+                    s.sendMessage(ChatColor.GRAY + "Fuerza: " + assessment.friendlyCount()
+                            + " | amenazas: " + assessment.hostileCount());
+                    s.sendMessage(ChatColor.GRAY + "Decisión: " + assessment.order().displayName()
+                            + " — " + assessment.reason());
+                    if (assessment.reinforcementUnit() != null)
+                        s.sendMessage(ChatColor.GRAY + "Refuerzo solicitado: " + assessment.reinforcementUnit());
+                }
+            }
+            case "log", "registro" -> {
+                var assessment = strategic.assessment(id);
+                if (assessment == null) s.sendMessage(ChatColor.YELLOW + "No hay decisiones registradas para esta unidad todavía.");
+                else s.sendMessage(ChatColor.GRAY + assessment.reason() + " | aliados=" + assessment.friendlyCount()
+                        + " | amenazas=" + assessment.hostileCount() + " | orden=" + assessment.order());
+            }
+            default -> s.sendMessage(ChatColor.YELLOW + "Usa enable, disable, status o log <uuid_unidad>. Para el registro general: /aenpc strategy log recent");
+        }
+    }
+
     private void tactics(CommandSender s,String[] a){
         if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc tactics <uuid_unidad> <linea|columna|cuña|circulo>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc combat <uuid_unidad> <activar|desactivar>");return;}
@@ -395,6 +447,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc order <uuid> <seguir|guardar|patrullar|detener>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc strategy <enable|disable|status|log> <uuid_unidad>");
         campaignHelp(s);
         formationHelp(s);
         s.sendMessage(ChatColor.GRAY+"Profesiones: "+Arrays.stream(Profession.values()).map(Enum::name).collect(Collectors.joining(", ")));
