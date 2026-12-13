@@ -12,6 +12,7 @@ public final class MilitaryUnit {
     private final Set<UUID> members = new LinkedHashSet<>();
     private UUID leaderId;
     private BattleFormation battleFormation = BattleFormation.LINE;
+    private MilitaryBattleOrder battleOrder = MilitaryBattleOrder.ASSAULT;
     private boolean combatEnabled;
 
     public MilitaryUnit(UUID id, String name, MilitaryUnitType type, UUID parentId) {
@@ -24,9 +25,11 @@ public final class MilitaryUnit {
     public Set<UUID> getMembers() { return Set.copyOf(members); }
     public UUID getLeaderId() { return leaderId; }
     public BattleFormation getBattleFormation() { return battleFormation; }
+    public MilitaryBattleOrder getBattleOrder() { return battleOrder; }
     public boolean isCombatEnabled() { return combatEnabled; }
     public void setCombatEnabled(boolean enabled) { this.combatEnabled = enabled; }
     public void setBattleFormation(BattleFormation formation) { this.battleFormation = formation == null ? BattleFormation.LINE : formation; }
+    public void setBattleOrder(MilitaryBattleOrder order) { this.battleOrder = order == null ? MilitaryBattleOrder.ASSAULT : order; }
     public void addMember(UUID npcId) { members.add(npcId); }
     public void removeMember(UUID npcId) { members.remove(npcId); if (npcId.equals(leaderId)) leaderId = null; }
     public void setLeaderId(UUID leaderId) { this.leaderId = leaderId; }
