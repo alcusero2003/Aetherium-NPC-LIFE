@@ -52,7 +52,7 @@ public final class NpcCombatService {
     }
 
     public int engage(UUID unitId, boolean enabled) {
-        int changed = 0;
+        int changed = 0;\n        military.find(unitId).ifPresent(unit -> unit.setCombatEnabled(enabled));
         for (UUID npcId : military.allMembers(unitId)) {
             NpcProfile profile = npcs.find(npcId).orElse(null);
             if (profile == null) continue;
