@@ -248,3 +248,13 @@ Rangos mínimos de liderazgo:
 - Citizens está declarado como soft-dependencia, pero su API aún no está integrada.
 - Las entidades actuales son aldeanos Bukkit/Paper genéricos.
 - No se implementan aún combate real, IA de batalla autónoma, daño, contratos, producción profesional, familias ni autonomía avanzada.
+
+
+## v1.6.0 — estados sociales administrables
+
+- Se incorpora `NpcSocialStatus` con los estados `LIBRE`, `ESCLAVIZADO`, `LIBERADO`, `FUGADO` y `REBELDE`.
+- El administrador puede asignar el estado con `/aenpc social <uuid_npc> <estado>`; el estado se conserva en el perfil persistente.
+- `/aenpc info <uuid>` muestra el estado social existente.
+- Los estados `ESCLAVIZADO` y `REBELDE` marcan el perfil como no liberado; los demás lo marcan como liberado.
+
+**Límite explícito:** esta versión implementa el registro y la administración del estado social. No implementa todavía compraventa, contratos, economía propia, misiones de liberación, fugas automáticas, rebeliones autónomas ni comportamiento diario de esclavos. Esas mecánicas requieren sus sistemas de economía/eventos y no se simulan con un simple cambio de etiqueta.
