@@ -39,7 +39,7 @@ public final class NpcCommand implements CommandExecutor {
         switch(args[0].toLowerCase()){
             case "create"->create(sender,args);case "list"->list(sender);case "info"->info(sender,args);
             case "spawn"->spawn(sender,args);case "despawn"->despawn(sender,args);
-            case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");
+            case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");case "social"->setSocialStatus(sender,args);
             case "role-list"->roleList(sender);
             case "quality"->setRank(sender,args,"quality");case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
             case "unit"->setText(sender,args,false);case "campaign"->campaign(sender,args);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);case "strategy"->strategy(sender,args);
@@ -75,6 +75,26 @@ public final class NpcCommand implements CommandExecutor {
         if(rank==null){s.sendMessage(ChatColor.RED+"Rango inválido: "+(type.equals("profession")?ProgressionCatalog.PROFESSIONAL:type.equals("military")?ProgressionCatalog.MILITARY:ProgressionCatalog.QUALITY));return;}
         switch(type){case "profession"->progression.setProfessionalRank(p,rank);case "military"->progression.setMilitaryRank(p,rank);case "quality"->progression.setQualityRank(p,rank);}
         save(s);s.sendMessage(ChatColor.GREEN+"Rango "+type+" actualizado a "+rank+".");
+    }
+
+    private void setSocialStatus(CommandSender s,String[] a){
+        if(a.length<3){
+            s.sendMessage(ChatColor.YELLOW+"/aenpc social <uuid_npc> <libre|esclavizado|liberado|fugado|rebelde>");
+            return;
+        }
+        NpcProfile p=find(s,a);if(p==null)return;
+        String value=String.join("_",Arrays.copyOfRange(a,2,a.length));
+        NpcSocialStatus status=NpcSocialStatus.parse(value).orElse(null);
+        if(status==null){
+            s.sendMessage(ChatColor.RED+"Estado social inválido. Usa: libre, esclavizado, liberado, fugado o rebelde.");
+            return;
+        }
+        p.setSocialStatus(status.name());
+        p.setReleased(status!=NpcSocialStatus.ESCLAVIZADO && status!=NpcSocialStatus.REBELDE);
+        save(s);
+        s.sendMessage(ChatColor.GREEN+"Estado social de "+p.getName()+" actualizado: "+status.displayName()+".");
+        if(status==NpcSocialStatus.ESCLAVIZADO)
+            s.sendMessage(ChatColor.GRAY+"El estado queda registrado; contratos, economía y rutas de liberación automáticas aún no están conectados.");
     }
 
     private void setRole(CommandSender s,String[] a){
@@ -444,6 +464,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.YELLOW+"/aenpc profession <uuid> <rango> | military <uuid> <rango> | quality <uuid> <rango>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc role <uuid_npc> <especializacion> | role-list");
         s.sendMessage(ChatColor.YELLOW+"/aenpc faction <uuid> <nombre> | unit <uuid> <nombre>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc social <uuid_npc> <libre|esclavizado|liberado|fugado|rebelde>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc order <uuid> <seguir|guardar|patrullar|detener>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc route <uuid> <add|list|clear>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc battle <uuid_unidad> <asalto|mantener|retirada>");
