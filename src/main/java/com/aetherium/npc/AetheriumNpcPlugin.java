@@ -9,6 +9,7 @@ import com.aetherium.npc.storage.MilitaryUnitRepository;
 import com.aetherium.npc.storage.MilitaryCampaignRepository;
 import com.aetherium.npc.service.MilitaryCampaignService;
 import com.aetherium.npc.storage.NpcRepository;
+import com.aetherium.npc.service.AelyraDialogueService;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 import java.util.Objects;
@@ -25,6 +26,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private MilitaryCampaignService campaignService;
     private com.aetherium.npc.service.TerritoryAiService territoryAiService;
     private com.aetherium.npc.service.StrategicCommandService strategicCommandService;
+    private AelyraDialogueService aelyraDialogueService;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -48,12 +50,14 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         campaignService = new MilitaryCampaignService(campaignRepository);
         territoryAiService = new com.aetherium.npc.service.TerritoryAiService(this, campaignService, militaryUnitService, npcRepository, npcEntityService);
         strategicCommandService = new com.aetherium.npc.service.StrategicCommandService(this, militaryUnitService, npcRepository, npcEntityService, combatService);
+        aelyraDialogueService = new AelyraDialogueService(this, npcRepository);
         Objects.requireNonNull(getCommand("aenpc")).setExecutor(
                 new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService));
         orderService.start();
         combatService.start();
         territoryAiService.start();
         strategicCommandService.start();
+        aelyraDialogueService.start();
         getLogger().info("AETHERIUM NPC LIFE v" + getPluginMeta().getVersion()
                 + " habilitado. Perfiles: " + npcRepository.size()
                 + " | unidades militares: " + militaryUnitRepository.all().size()
@@ -65,6 +69,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         if (combatService != null) combatService.stop();
         if (territoryAiService != null) territoryAiService.stop();
         if (strategicCommandService != null) strategicCommandService.stop();
+        if (aelyraDialogueService != null) aelyraDialogueService.stop();
         try {
             if (npcRepository != null) npcRepository.save();
             if (militaryUnitRepository != null) militaryUnitRepository.save();

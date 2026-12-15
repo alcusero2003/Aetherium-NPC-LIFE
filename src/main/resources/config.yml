@@ -8,6 +8,16 @@ settings:
     max-npcs-per-cycle: 50
     active-distance-blocks: 48
 
+aelyra:
+  autonomous-dialogue:
+    enabled: true
+    # Revisa si Aelyra puede hablar cada 10 segundos; no significa que hablará siempre.
+    interval-ticks: 200
+    # Tiempo mínimo entre dos mensajes espontáneos.
+    cooldown-seconds: 60
+    # Los jugadores deben estar dentro de este radio para escucharla.
+    radius: 18.0
+
 progression:
   quality-ranks:
     - F
@@ -22,8 +32,6 @@ progression:
     - SSS+
     - LEGENDARIO
     - MITICO
-  # Mérito administrativo necesario para avanzar un nivel de calidad.
-  # No se concede automáticamente por matar mobs ni por subir de nivel.
   quality-xp-per-rank: 100
   military-ranks:
     - RECLUTA
@@ -49,7 +57,6 @@ social-status:
   released: LIBERADO
   escaped: FUGADO
   rebellious: REBELDE
-  # Las reglas de liberación, contratos y protección se implementarán en el módulo social/económico.
   freedom-routes:
     purchase-release: true
     earned-money-release: true
@@ -61,15 +68,12 @@ combat:
   detection-range: 18
   tick-interval: 10
   attack-players: false
-  # Solo monstruos hostiles vanilla; los jugadores nunca son objetivos automáticos.
 
 territory-ai:
   enabled: true
   tick-interval: 40
   max-objectives-per-cycle: 12
   capture-seconds: 20
-  # Solo NPC registrados de las facciones participantes pueden disputar objetivos.
-  # La IA solo procesa entidades cargadas y no ataca jugadores.
 
 strategic-ai:
   enabled: true
@@ -77,5 +81,3 @@ strategic-ai:
   evaluation-cooldown-ms: 10000
   detection-range: 24
   reinforcement-range: 32
-  # Se activa por unidad con /aenpc strategy enable <uuid_unidad>.
-  # Solo evalúa mobs AETHERIUM cargados y monstruos hostiles; nunca jugadores.
