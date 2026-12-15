@@ -4,8 +4,10 @@ group = "com.aetherium.npc"
 version = "1.7.0"
 
 repositories {
-    mavenCentral()
+    // Espejo de Maven Central para evitar respuestas HTTP 429.
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     maven("https://repo.papermc.io/repository/maven-public/")
+    mavenCentral()
 }
 
 dependencies {
