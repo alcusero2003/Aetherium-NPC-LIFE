@@ -110,7 +110,7 @@ public final class NpcEntityService {
         if (isAelyra(profile) && citizensEnabled()) {
             NPC npc = CitizensAPI.getNPCRegistry().getByUniqueIdGlobal(profile.getEntityId());
             if (npc != null) {
-                npc.getOwningRegistry().deregister(npc);
+                npc.destroy();
                 CitizensAPI.getNPCRegistry().saveToStore();
                 profile.setEntityId(null);
                 return true;
