@@ -33,7 +33,12 @@ public final class ElyndraNpcService implements Listener {
         this.plugin = plugin;
         this.identityKey = new NamespacedKey(plugin, "unique_npc_identity");
         this.file = new File(plugin.getDataFolder(), "elyndra.yml");
-        this.data = YamlConfiguration.loadConfiguration(file);
+        File legacyFile = new File(plugin.getDataFolder(), "architect.yml");
+        this.data = YamlConfiguration.loadConfiguration(file.exists() ? file : legacyFile);
+        if (!file.exists() && legacyFile.exists()) {
+            save();
+            plugin.getLogger().info("Se migró la ubicación del antiguo NPC a Elyndra.");
+        }
     }
 
     public boolean isConfigured() {
@@ -117,10 +122,14 @@ public final class ElyndraNpcService implements Listener {
         villager.setCustomName(ChatColor.LIGHT_PURPLE + "✦ " + ChatColor.WHITE
                 + "Elyndra" + ChatColor.LIGHT_PURPLE + " ✦");
         villager.setCustomNameVisible(true);
+        villager.setPersistent(true);
+        villager.setRemoveWhenFarAway(false);
         villager.setInvulnerable(true);
+        villager.setSilent(true);
         villager.setAI(false);
         villager.setAware(false);
         villager.setCollidable(false);
+        villager.setCanPickupItems(false);
     }
 
     public boolean remove() {
@@ -165,7 +174,7 @@ public final class ElyndraNpcService implements Listener {
     }
 
     @EventHandler
-    public void onArchitectInteract(PlayerInteractEntityEvent event) {
+    public void onElyndraInteract(PlayerInteractEntityEvent event) {
         if (!(event.getRightClicked() instanceof Villager villager)) return;
         if (!ELYNDRA_ID.equals(villager.getPersistentDataContainer()
                 .get(identityKey, PersistentDataType.STRING))) return;
@@ -177,7 +186,7 @@ public final class ElyndraNpcService implements Listener {
         int page = dialoguePages.getOrDefault(player.getUniqueId(), 0);
         player.sendMessage("");
         player.sendMessage(ChatColor.DARK_PURPLE + "✦━━━━━━━━ " + ChatColor.LIGHT_PURPLE
-                + "AEVIAN, LA PRIMERA EXISTENCIA" + ChatColor.DARK_PURPLE + " ━━━━━━━━✦");
+                + "ELYNDRA, LA PRIMERA EXISTENCIA" + ChatColor.DARK_PURPLE + " ━━━━━━━━✦");
         switch (page) {
             case 0 -> {
                 player.sendMessage(ChatColor.WHITE + "Bienvenido, viajero. Has llegado a AETHERIUM.");
