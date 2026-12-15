@@ -268,4 +268,5 @@ Rangos mínimos de liderazgo:
 - El umbral se configura en `progression.quality-xp-per-rank` (predeterminado: 100 puntos). El mérito sobrante se conserva al promover.
 - El mérito se concede únicamente mediante el comando administrativo; no se simula progresión automática por combate, trabajo o nivel.
 - El rango de calidad no concede autoridad ni liderazgo: estos datos siguen separados en `military-rank` y `MilitaryUnit`.
+- Compatibilidad de esta versión: Paper 1.21.4 y Java 21.
 
