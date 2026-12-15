@@ -521,18 +521,18 @@ public final class NpcCommand implements CommandExecutor {
                     sender.sendMessage(ChatColor.RED + "Debes estar dentro del juego para colocar a Elyndra.");
                     return;
                 }
-                if (architect.createAt(player.getLocation())) {
+                if (elyndra.createAt(player.getLocation())) {
                     sender.sendMessage(ChatColor.LIGHT_PURPLE + "Elyndra, la Primera Existencia, ha sido creada en esta ubicación.");
                     sender.sendMessage(ChatColor.GRAY + "Su posición y entidad única quedaron guardadas.");
                 } else {
                     sender.sendMessage(ChatColor.RED + "No se pudo crear a Elyndra. Comprueba que el mundo esté cargado.");
                 }
             }
-            case "remove", "eliminar" -> sender.sendMessage(architect.remove()
+            case "remove", "eliminar" -> sender.sendMessage(elyndra.remove()
                     ? ChatColor.GREEN + "Elyndra fue retirada. Su configuración quedó desactivada."
                     : ChatColor.YELLOW + "Elyndra quedó desactivada; no había una entidad activa.");
-            case "status", "estado" -> sender.sendMessage(architect.status());
-            case "respawn", "generar" -> sender.sendMessage(architect.spawnConfigured()
+            case "status", "estado" -> sender.sendMessage(elyndra.status());
+            case "respawn", "generar" -> sender.sendMessage(elyndra.spawnConfigured()
                     ? ChatColor.GREEN + "Elyndra está materializada."
                     : ChatColor.RED + "No se pudo generar. Primero usa /aenpc elyndra create.");
             default -> sender.sendMessage(ChatColor.YELLOW + "/aenpc elyndra <create|remove|status|respawn>");
