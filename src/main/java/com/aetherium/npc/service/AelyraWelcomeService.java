@@ -4,6 +4,7 @@ import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.storage.NpcRepository;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,13 +20,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Reproduce el discurso de bienvenida de Aelyra una sola vez por jugador.
- * El registro se conserva entre reinicios del servidor.
- */
+/** Reproduce el discurso de bienvenida de Aelyra una sola vez por jugador. */
 public final class AelyraWelcomeService implements Listener {
     private static final String NPC_NAME = "Aelyra";
-
     private static final List<String> WELCOME_LINES = Arrays.asList(
             "¡Ohhh! ¡Espera un momento...! ¿Tenemos una nueva visita?",
             "¡Je, je! ¡Qué alegría! ¡Ven, ven! No te quedes ahí, querido viajero. ¡Déjame ser la primera en darte la bienvenida!",
@@ -55,13 +52,14 @@ public final class AelyraWelcomeService implements Listener {
         this.npcRepository = npcRepository;
         this.dataFile = new File(plugin.getDataFolder(), "aelyra-welcomed.yml");
         this.data = YamlConfiguration.loadConfiguration(dataFile);
-        for (String key : data.getConfigurationSection("welcomed") == null
-                ? Set.<String>of()
-                : data.getConfigurationSection("welcomed").getKeys(false)) {
-            try {
-                welcomed.add(UUID.fromString(key));
-            } catch (IllegalArgumentException ignored) {
-                plugin.getLogger().warning("UUID inválido en aelyra-welcomed.yml: " + key);
+        ConfigurationSection section = data.getConfigurationSection("welcomed");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                try {
+                    welcomed.add(UUID.fromString(key));
+                } catch (IllegalArgumentException ignored) {
+                    plugin.getLogger().warning("UUID inválido en aelyra-welcomed.yml: " + key);
+                }
             }
         }
     }
@@ -70,8 +68,7 @@ public final class AelyraWelcomeService implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         if (!plugin.getConfig().getBoolean("aelyra.first-join-welcome.enabled", true)) return;
 
-        Player player = event.getPlayer();
-        UUID playerId = player.getUniqueId();
+        UUID playerId = event.getPlayer().getUniqueId();
         if (welcomed.contains(playerId)) return;
 
         boolean aelyraExists = npcRepository.all().stream()
@@ -87,16 +84,11 @@ public final class AelyraWelcomeService implements Listener {
             if (joiningPlayer == null || !joiningPlayer.isOnline() || welcomed.contains(playerId)) return;
 
             final int[] lineIndex = {0};
+            final BukkitTask[] task = new BukkitTask[1];
             long interval = Math.max(20L, plugin.getConfig().getLong("aelyra.first-join-welcome.line-interval-ticks", 40L));
-            BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
                 if (!joiningPlayer.isOnline()) {
-                    // No se registra como recibido si abandona durante el discurso.
-                    return;
-                }
-                if (lineIndex[0] >= WELCOME_LINES.size()) {
-                    welcomed.add(playerId);
-                    data.set("welcomed." + playerId, true);
-                    saveData();
+                    task[0].cancel();
                     return;
                 }
 
@@ -108,13 +100,9 @@ public final class AelyraWelcomeService implements Listener {
                     welcomed.add(playerId);
                     data.set("welcomed." + playerId, true);
                     saveData();
+                    task[0].cancel();
                 }
             }, 0L, interval);
-
-            // Evita dejar una tarea activa si el jugador se desconecta.
-            Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-                if (!joiningPlayer.isOnline() && !task.isCancelled()) task.cancel();
-            }, 20L, 20L);
         }, delay);
     }
 
