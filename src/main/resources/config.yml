@@ -79,3 +79,11 @@ strategic-ai:
   reinforcement-range: 32
   # Se activa por unidad con /aenpc strategy enable <uuid_unidad>.
   # Solo evalúa mobs AETHERIUM cargados y monstruos hostiles; nunca jugadores.
+
+# Aelyra: interacción básica y reconocimiento de jugadores
+aelyra:
+  enabled: true
+  creator-name: aevian
+  npc-name: Aelyra
+  # La identificación persistente se basa en el UUID que entrega Paper al jugador.
+  # El nombre solo se usa para reconocer al creador en esta primera configuración.
