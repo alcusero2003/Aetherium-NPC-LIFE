@@ -46,6 +46,7 @@ public final class AelyraWelcomeService implements Listener {
     private final File dataFile;
     private final YamlConfiguration data;
     private final Set<UUID> welcomed = new HashSet<>();
+    private final Set<UUID> pending = new HashSet<>();
 
     public AelyraWelcomeService(AetheriumNpcPlugin plugin, NpcRepository npcRepository) {
         this.plugin = plugin;
@@ -69,7 +70,7 @@ public final class AelyraWelcomeService implements Listener {
         if (!plugin.getConfig().getBoolean("aelyra.first-join-welcome.enabled", true)) return;
 
         UUID playerId = event.getPlayer().getUniqueId();
-        if (welcomed.contains(playerId)) return;
+        if (welcomed.contains(playerId) || !pending.add(playerId)) return;
 
         boolean aelyraExists = npcRepository.all().stream()
                 .anyMatch(profile -> NPC_NAME.equalsIgnoreCase(profile.getName()));
@@ -81,7 +82,10 @@ public final class AelyraWelcomeService implements Listener {
         long delay = Math.max(0L, plugin.getConfig().getLong("aelyra.first-join-welcome.delay-ticks", 40L));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             Player joiningPlayer = Bukkit.getPlayer(playerId);
-            if (joiningPlayer == null || !joiningPlayer.isOnline() || welcomed.contains(playerId)) return;
+            if (joiningPlayer == null || !joiningPlayer.isOnline() || welcomed.contains(playerId)) {
+                pending.remove(playerId);
+                return;
+            }
 
             final int[] lineIndex = {0};
             final BukkitTask[] task = new BukkitTask[1];
@@ -89,6 +93,7 @@ public final class AelyraWelcomeService implements Listener {
             task[0] = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
                 if (!joiningPlayer.isOnline()) {
                     task[0].cancel();
+                    pending.remove(playerId);
                     return;
                 }
 
@@ -98,6 +103,7 @@ public final class AelyraWelcomeService implements Listener {
 
                 if (lineIndex[0] >= WELCOME_LINES.size()) {
                     welcomed.add(playerId);
+                    pending.remove(playerId);
                     data.set("welcomed." + playerId, true);
                     saveData();
                     task[0].cancel();
