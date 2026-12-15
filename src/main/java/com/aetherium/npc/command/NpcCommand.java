@@ -3,7 +3,7 @@ package com.aetherium.npc.command;
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.*;
 import com.aetherium.npc.service.NpcEntityService;
-import com.aetherium.npc.service.ArchitectNpcService;
+import com.aetherium.npc.service.ElyndraNpcService;
 import com.aetherium.npc.service.MilitaryUnitService;
 import com.aetherium.npc.service.NpcProgressionService;
 import com.aetherium.npc.service.NpcOrderService;
@@ -28,18 +28,18 @@ public final class NpcCommand implements CommandExecutor {
     private final com.aetherium.npc.service.NpcCombatService combat;
     private final com.aetherium.npc.service.MilitaryCampaignService campaigns;
     private final com.aetherium.npc.service.StrategicCommandService strategic;
-    private final ArchitectNpcService architect;
+    private final ElyndraNpcService elyndra;
 
     public NpcCommand(AetheriumNpcPlugin plugin,NpcRepository repository,NpcEntityService entities,
-                      NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military, com.aetherium.npc.service.NpcCombatService combat, com.aetherium.npc.service.MilitaryCampaignService campaigns, com.aetherium.npc.service.StrategicCommandService strategic, ArchitectNpcService architect){
-        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;this.combat=combat;this.campaigns=campaigns;this.strategic=strategic;this.architect=architect;this.tactics=new com.aetherium.npc.service.TacticalFormationService(military,repository,orders);
+                      NpcProgressionService progression,NpcOrderService orders,MilitaryUnitService military, com.aetherium.npc.service.NpcCombatService combat, com.aetherium.npc.service.MilitaryCampaignService campaigns, com.aetherium.npc.service.StrategicCommandService strategic, ElyndraNpcService elyndra){
+        this.plugin=plugin;this.repository=repository;this.entities=entities;this.progression=progression;this.orders=orders;this.military=military;this.combat=combat;this.campaigns=campaigns;this.strategic=strategic;this.elyndra=elyndra;this.tactics=new com.aetherium.npc.service.TacticalFormationService(military,repository,orders);
     }
 
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
         if(!sender.hasPermission("aetherium.npc.admin")){sender.sendMessage(ChatColor.RED+"No tienes permiso para administrar NPC.");return true;}
         if(args.length==0||args[0].equalsIgnoreCase("help")){help(sender);return true;}
         switch(args[0].toLowerCase()){
-            case "architect"->architect(sender,args);
+            case "elyndra","santa"->elyndra(sender,args);
             case "create"->create(sender,args);case "list"->list(sender);case "info"->info(sender,args);
             case "spawn"->spawn(sender,args);case "despawn"->despawn(sender,args);
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");case "social"->setSocialStatus(sender,args);
@@ -510,38 +510,38 @@ public final class NpcCommand implements CommandExecutor {
     }
     private void save(CommandSender s){try{repository.save();military.save();campaigns.save();}catch(IOException ex){s.sendMessage(ChatColor.RED+"Error guardando datos: "+ex.getMessage());plugin.getLogger().severe("Error guardando datos NPC: "+ex.getMessage());}}
 
-    private void architect(CommandSender sender, String[] args) {
+    private void elyndra(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(ChatColor.YELLOW + "/aenpc architect <create|remove|status|respawn>");
+            sender.sendMessage(ChatColor.YELLOW + "/aenpc elyndra <create|remove|status|respawn>");
             return;
         }
         switch (args[1].toLowerCase(java.util.Locale.ROOT)) {
             case "create", "crear" -> {
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(ChatColor.RED + "Debes estar dentro del juego para colocar a Aevian.");
+                    sender.sendMessage(ChatColor.RED + "Debes estar dentro del juego para colocar a Elyndra.");
                     return;
                 }
                 if (architect.createAt(player.getLocation())) {
-                    sender.sendMessage(ChatColor.LIGHT_PURPLE + "Aevian, El Arquitecto Primordial, ha sido creado en esta ubicación.");
+                    sender.sendMessage(ChatColor.LIGHT_PURPLE + "Elyndra, la Primera Existencia, ha sido creada en esta ubicación.");
                     sender.sendMessage(ChatColor.GRAY + "Su posición y entidad única quedaron guardadas.");
                 } else {
-                    sender.sendMessage(ChatColor.RED + "No se pudo crear a Aevian. Comprueba que el mundo esté cargado.");
+                    sender.sendMessage(ChatColor.RED + "No se pudo crear a Elyndra. Comprueba que el mundo esté cargado.");
                 }
             }
             case "remove", "eliminar" -> sender.sendMessage(architect.remove()
-                    ? ChatColor.GREEN + "Aevian fue retirado. Su configuración quedó desactivada."
-                    : ChatColor.YELLOW + "Aevian quedó desactivado; no había una entidad activa.");
+                    ? ChatColor.GREEN + "Elyndra fue retirada. Su configuración quedó desactivada."
+                    : ChatColor.YELLOW + "Elyndra quedó desactivada; no había una entidad activa.");
             case "status", "estado" -> sender.sendMessage(architect.status());
             case "respawn", "generar" -> sender.sendMessage(architect.spawnConfigured()
-                    ? ChatColor.GREEN + "Aevian está materializado."
-                    : ChatColor.RED + "No se pudo generar. Primero usa /aenpc architect create.");
-            default -> sender.sendMessage(ChatColor.YELLOW + "/aenpc architect <create|remove|status|respawn>");
+                    ? ChatColor.GREEN + "Elyndra está materializada."
+                    : ChatColor.RED + "No se pudo generar. Primero usa /aenpc elyndra create.");
+            default -> sender.sendMessage(ChatColor.YELLOW + "/aenpc elyndra <create|remove|status|respawn>");
         }
     }
 
     private void help(CommandSender s){
         s.sendMessage(ChatColor.GOLD+"AETHERIUM NPC LIFE v"+plugin.getPluginMeta().getVersion());
-        s.sendMessage(ChatColor.YELLOW+"/aenpc architect <create|remove|status|respawn>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc elyndra <create|remove|status|respawn>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc create <nombre> <profesion> | list | info <uuid>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc spawn <uuid> | despawn <uuid>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc profession <uuid> <rango> | military <uuid> <rango> | quality <uuid> <rango>");
