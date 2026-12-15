@@ -75,6 +75,7 @@ public final class AelyraWelcomeService implements Listener {
         boolean aelyraExists = npcRepository.all().stream()
                 .anyMatch(profile -> NPC_NAME.equalsIgnoreCase(profile.getName()));
         if (!aelyraExists) {
+            pending.remove(playerId);
             plugin.getLogger().warning("No se envió la bienvenida: no existe un perfil NPC llamado Aelyra.");
             return;
         }
