@@ -1,4 +1,3 @@
-
 name: Compilar Aetherium NPC LIFE
 
 on:
@@ -27,11 +26,8 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Dar permisos a Gradle
-        run: chmod +x gradlew
-
       - name: Compilar plugin
-        run: ./gradlew build --no-daemon
+        run: gradle build --no-daemon
 
       - name: Guardar archivo JAR
         uses: actions/upload-artifact@v4
