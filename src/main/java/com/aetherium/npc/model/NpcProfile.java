@@ -12,7 +12,7 @@ public final class NpcProfile {
     private MilitaryRole militaryRole = MilitaryRole.UNASSIGNED;
     private UUID ownerId, entityId;
     private double loyalty, x, y, z, orderX, orderY, orderZ;
-    private long professionExperience, militaryExperience, createdAt;
+    private long professionExperience, militaryExperience, qualityExperience, createdAt;
     private boolean released, combatEnabled;
     private String worldName, orderWorld;
     private NpcOrderType orderType = NpcOrderType.IDLE;
@@ -23,7 +23,7 @@ public final class NpcProfile {
         this.id=id; this.name=name; this.profession=profession;
         professionalRank="APRENDIZ"; militaryRank="SIN_RANGO"; qualityRank="F";
         socialStatus="LIBRE"; faction="NINGUNA"; unit="NINGUNA"; loyalty=50.0;
-        professionExperience=0L; militaryExperience=0L; released=true; createdAt=System.currentTimeMillis();
+        professionExperience=0L; militaryExperience=0L; qualityExperience=0L; released=true; createdAt=System.currentTimeMillis();
     }
     public UUID getId(){return id;} public String getName(){return name;} public Profession getProfession(){return profession;}
     public String getProfessionalRank(){return professionalRank;} public String getMilitaryRank(){return militaryRank;}
@@ -31,7 +31,7 @@ public final class NpcProfile {
     public String getFaction(){return faction;} public String getUnit(){return unit;} public UUID getOwnerId(){return ownerId;}
     public MilitaryRole getMilitaryRole(){return militaryRole;}
     public double getLoyalty(){return loyalty;} public long getProfessionExperience(){return professionExperience;}
-    public long getMilitaryExperience(){return militaryExperience;} public boolean isReleased(){return released;} public boolean isCombatEnabled(){return combatEnabled;}
+    public long getMilitaryExperience(){return militaryExperience;} public long getQualityExperience(){return qualityExperience;} public boolean isReleased(){return released;} public boolean isCombatEnabled(){return combatEnabled;}
     public long getCreatedAt(){return createdAt;} public UUID getEntityId(){return entityId;} public String getWorldName(){return worldName;}
     public double getX(){return x;} public double getY(){return y;} public double getZ(){return z;}
     public NpcOrderType getOrderType(){return orderType;} public String getOrderWorld(){return orderWorld;}
@@ -49,7 +49,7 @@ public final class NpcProfile {
     public void setMilitaryRole(MilitaryRole v){militaryRole=v==null?MilitaryRole.UNASSIGNED:v;}
     public void setLoyalty(double v){loyalty=Math.max(0.0,Math.min(100.0,v));}
     public void setProfessionExperience(long v){professionExperience=Math.max(0L,v);}
-    public void setMilitaryExperience(long v){militaryExperience=Math.max(0L,v);}
+    public void setMilitaryExperience(long v){militaryExperience=Math.max(0L,v);} public void setQualityExperience(long v){qualityExperience=Math.max(0L,v);}
     public void setReleased(boolean v){released=v;} public void setCombatEnabled(boolean v){combatEnabled=v;} public void setCreatedAt(long v){createdAt=v;}
     public void setEntityId(UUID v){entityId=v;} public void setWorldName(String v){worldName=v;}
     public void setX(double v){x=v;} public void setY(double v){y=v;} public void setZ(double v){z=v;}

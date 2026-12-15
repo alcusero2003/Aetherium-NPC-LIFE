@@ -41,7 +41,7 @@ public final class NpcCommand implements CommandExecutor {
             case "spawn"->spawn(sender,args);case "despawn"->despawn(sender,args);
             case "profession"->setRank(sender,args,"profession");case "military"->setRank(sender,args,"military");case "social"->setSocialStatus(sender,args);
             case "role-list"->roleList(sender);
-            case "quality"->setRank(sender,args,"quality");case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
+            case "quality"->setRank(sender,args,"quality");case "ranks"->ranks(sender,args);case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
             case "unit"->setText(sender,args,false);case "campaign"->campaign(sender,args);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);case "strategy"->strategy(sender,args);
             default->help(sender);
         }return true;
@@ -77,9 +77,58 @@ public final class NpcCommand implements CommandExecutor {
         save(s);s.sendMessage(ChatColor.GREEN+"Rango "+type+" actualizado a "+rank+".");
     }
 
+    private void ranks(CommandSender s,String[] a){
+        if(a.length<3){s.sendMessage(ChatColor.YELLOW+"/aenpc ranks <info|xp|assign|promote> <uuid_npc> [valor]");return;}
+        String action=a[1].toLowerCase(java.util.Locale.ROOT);
+        NpcProfile p=find(s,new String[]{a[0],a[2]});
+        if(p==null)return;
+        long threshold=Math.max(1L,plugin.getConfig().getLong("progression.quality-xp-per-rank",100L));
+        switch(action){
+            case "info"->{
+                s.sendMessage(ChatColor.GOLD+"Progresión de calidad: "+p.getName());
+                s.sendMessage(ChatColor.GRAY+"Rango: "+p.getQualityRank()+" | EXP de mérito: "+p.getQualityExperience()+"/"+threshold);
+                int index=ProgressionCatalog.QUALITY.indexOf(p.getQualityRank());
+                String next=index>=0&&index<ProgressionCatalog.QUALITY.size()-1?ProgressionCatalog.QUALITY.get(index+1):"MÁXIMO";
+                s.sendMessage(ChatColor.GRAY+"Siguiente rango: "+next);
+            }
+            case "xp"->{
+                if(a.length<4){s.sendMessage(ChatColor.YELLOW+"/aenpc ranks xp <uuid_npc> <cantidad>");return;}
+                long amount;
+                try{amount=Long.parseLong(a[3]);}catch(NumberFormatException ex){s.sendMessage(ChatColor.RED+"Cantidad de mérito inválida.");return;}
+                if(amount<1||amount>1_000_000L){s.sendMessage(ChatColor.RED+"La cantidad debe estar entre 1 y 1000000.");return;}
+                p.setQualityExperience(Math.addExact(p.getQualityExperience(),amount));
+                save(s);
+                s.sendMessage(ChatColor.GREEN+"Se añadieron "+amount+" puntos de mérito a "+p.getName()+".");
+                s.sendMessage(ChatColor.GRAY+"Progreso: "+p.getQualityExperience()+"/"+threshold+" para el siguiente rango.");
+            }
+            case "assign","asignar"->{
+                if(a.length<4){s.sendMessage(ChatColor.YELLOW+"/aenpc ranks assign <uuid_npc> <rango>");return;}
+                String value=String.join("_",Arrays.copyOfRange(a,3,a.length));
+                String rank=progression.qualityRank(value).orElse(null);
+                if(rank==null){s.sendMessage(ChatColor.RED+"Rango de calidad inválido: "+ProgressionCatalog.QUALITY);return;}
+                p.setQualityRank(rank);save(s);
+                s.sendMessage(ChatColor.GREEN+"Rango de calidad actualizado: "+rank+".");
+            }
+            case "promote","promover"->{
+                if(p.getQualityExperience()<threshold){s.sendMessage(ChatColor.RED+"Faltan "+(threshold-p.getQualityExperience())+" puntos de mérito para promover.");return;}
+                int index=ProgressionCatalog.QUALITY.indexOf(p.getQualityRank());
+                if(index<0||index>=ProgressionCatalog.QUALITY.size()-1){
+                    s.sendMessage(ChatColor.YELLOW+"El NPC ya está en el rango de calidad máximo. La autoridad y la jerarquía siguen siendo sistemas independientes.");return;
+                }
+                p.setQualityRank(ProgressionCatalog.QUALITY.get(index+1));
+                p.setQualityExperience(p.getQualityExperience()-threshold);
+                save(s);
+                s.sendMessage(ChatColor.GOLD+"¡Promoción de calidad! "+p.getName()+" ahora tiene rango "+p.getQualityRank()+".");
+                s.sendMessage(ChatColor.GRAY+"El mérito sobrante se conserva: "+p.getQualityExperience()+" puntos.");
+            }
+            default->s.sendMessage(ChatColor.YELLOW+"/aenpc ranks <info|xp|assign|promote> <uuid_npc> [valor]");
+        }
+    }
+
     private void setSocialStatus(CommandSender s,String[] a){
         if(a.length<3){
             s.sendMessage(ChatColor.YELLOW+"/aenpc social <uuid_npc> <libre|esclavizado|liberado|fugado|rebelde>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc ranks <info|xp|assign|promote> <uuid_npc> [valor]");
             return;
         }
         NpcProfile p=find(s,a);if(p==null)return;

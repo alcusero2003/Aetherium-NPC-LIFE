@@ -22,6 +22,9 @@ progression:
     - SSS+
     - LEGENDARIO
     - MITICO
+  # Mérito administrativo necesario para avanzar un nivel de calidad.
+  # No se concede automáticamente por matar mobs ni por subir de nivel.
+  quality-xp-per-rank: 100
   military-ranks:
     - RECLUTA
     - SOLDADO

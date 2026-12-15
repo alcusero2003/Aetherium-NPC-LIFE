@@ -258,3 +258,14 @@ Rangos mínimos de liderazgo:
 - Los estados `ESCLAVIZADO` y `REBELDE` marcan el perfil como no liberado; los demás lo marcan como liberado.
 
 **Límite explícito:** esta versión implementa el registro y la administración del estado social. No implementa todavía compraventa, contratos, economía propia, misiones de liberación, fugas automáticas, rebeliones autónomas ni comportamiento diario de esclavos. Esas mecánicas requieren sus sistemas de economía/eventos y no se simulan con un simple cambio de etiqueta.
+
+
+## v1.7.0 — progresión de calidad para todas las profesiones
+
+- Se incorpora progresión independiente de calidad para cualquier perfil NPC: F → E → D → C → B → A → S → SS → SSS → SSS+ → LEGENDARIO → MITICO.
+- La experiencia de calidad queda persistida por NPC en `quality-experience`; los archivos antiguos se cargan con cero puntos sin perder datos.
+- Comandos administrativos: `/aenpc ranks info <uuid_npc>`, `/aenpc ranks xp <uuid_npc> <cantidad>`, `/aenpc ranks promote <uuid_npc>` y `/aenpc ranks assign <uuid_npc> <rango>`.
+- El umbral se configura en `progression.quality-xp-per-rank` (predeterminado: 100 puntos). El mérito sobrante se conserva al promover.
+- El mérito se concede únicamente mediante el comando administrativo; no se simula progresión automática por combate, trabajo o nivel.
+- El rango de calidad no concede autoridad ni liderazgo: estos datos siguen separados en `military-rank` y `MilitaryUnit`.
+
