@@ -8,6 +8,13 @@ settings:
     max-npcs-per-cycle: 50
     active-distance-blocks: 48
 
+# Discurso de bienvenida de Aelyra, una sola vez por UUID.
+aelyra:
+  first-join-welcome:
+    enabled: true
+    delay-ticks: 40
+    line-interval-ticks: 40
+
 progression:
   quality-ranks:
     - F
