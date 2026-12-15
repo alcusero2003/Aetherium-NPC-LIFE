@@ -2,6 +2,7 @@ package com.aetherium.npc;
 
 import com.aetherium.npc.command.NpcCommand;
 import com.aetherium.npc.service.MilitaryUnitService;
+import com.aetherium.npc.service.ArchitectNpcService;
 import com.aetherium.npc.service.NpcEntityService;
 import com.aetherium.npc.service.NpcProgressionService;
 import com.aetherium.npc.service.NpcOrderService;
@@ -25,6 +26,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private MilitaryCampaignService campaignService;
     private com.aetherium.npc.service.TerritoryAiService territoryAiService;
     private com.aetherium.npc.service.StrategicCommandService strategicCommandService;
+    private ArchitectNpcService architectNpcService;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -48,8 +50,15 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         campaignService = new MilitaryCampaignService(campaignRepository);
         territoryAiService = new com.aetherium.npc.service.TerritoryAiService(this, campaignService, militaryUnitService, npcRepository, npcEntityService);
         strategicCommandService = new com.aetherium.npc.service.StrategicCommandService(this, militaryUnitService, npcRepository, npcEntityService, combatService);
+        architectNpcService = new ArchitectNpcService(this);
+        getServer().getPluginManager().registerEvents(architectNpcService, this);
+        if (architectNpcService.isConfigured()) {
+            getServer().getScheduler().runTask(this, () -> {
+                if (!architectNpcService.spawnConfigured()) getLogger().warning("No se pudo materializar a Aevian; revisa el mundo guardado en architect.yml.");
+            });
+        }
         Objects.requireNonNull(getCommand("aenpc")).setExecutor(
-                new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService));
+                new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService, architectNpcService));
         orderService.start();
         combatService.start();
         territoryAiService.start();
