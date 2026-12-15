@@ -9,6 +9,8 @@ import com.aetherium.npc.storage.MilitaryUnitRepository;
 import com.aetherium.npc.storage.MilitaryCampaignRepository;
 import com.aetherium.npc.service.MilitaryCampaignService;
 import com.aetherium.npc.storage.NpcRepository;
+import com.aetherium.npc.storage.PlayerMemoryRepository;
+import com.aetherium.npc.service.AelyraInteractionListener;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.IOException;
 import java.util.Objects;
@@ -25,10 +27,12 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private MilitaryCampaignService campaignService;
     private com.aetherium.npc.service.TerritoryAiService territoryAiService;
     private com.aetherium.npc.service.StrategicCommandService strategicCommandService;
+    private PlayerMemoryRepository playerMemoryRepository;
 
     @Override public void onEnable() {
         saveDefaultConfig();
         npcRepository = new NpcRepository(this);
+        playerMemoryRepository = new PlayerMemoryRepository(this);
         militaryUnitRepository = new MilitaryUnitRepository(this);
         campaignRepository = new MilitaryCampaignRepository(this);
         npcEntityService = new NpcEntityService(this);
@@ -36,6 +40,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         orderService = new NpcOrderService(this, npcRepository);
         try {
             npcRepository.load();
+            playerMemoryRepository.load();
             militaryUnitRepository.load();
             campaignRepository.load();
         } catch (IOException exception) {
@@ -50,6 +55,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         strategicCommandService = new com.aetherium.npc.service.StrategicCommandService(this, militaryUnitService, npcRepository, npcEntityService, combatService);
         Objects.requireNonNull(getCommand("aenpc")).setExecutor(
                 new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService));
+        getServer().getPluginManager().registerEvents(new AelyraInteractionListener(this, playerMemoryRepository), this);
         orderService.start();
         combatService.start();
         territoryAiService.start();
@@ -67,6 +73,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         if (strategicCommandService != null) strategicCommandService.stop();
         try {
             if (npcRepository != null) npcRepository.save();
+            if (playerMemoryRepository != null) playerMemoryRepository.save();
             if (militaryUnitRepository != null) militaryUnitRepository.save();
             if (campaignService != null) campaignService.save();
         } catch (IOException exception) {
