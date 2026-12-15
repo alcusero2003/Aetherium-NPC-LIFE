@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, AETHERIUM-NPC-LIFE-1.8.0-ARQUITECTO]
   pull_request:
     branches: [main]
 
