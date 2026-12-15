@@ -1,23 +1,23 @@
 # AETHERIUM NPC LIFE
 
-## v1.8.0 — Aevian, El Arquitecto Primordial
-- Se incorpora un NPC único para el lobby principal: Aevian, El Arquitecto Primordial.
+## v1.8.0 — Elyndra, La Primera Existencia
+- Se incorpora un NPC único para el lobby principal: Elyndra, La Primera Existencia.
 - Se crea desde la ubicación del administrador y guarda mundo, coordenadas, orientación e identidad en `architect.yml`.
 - La entidad se protege contra daño, no desaparece por distancia, no recoge objetos, no tiene IA de movimiento y no colisiona con jugadores.
 - Se identifica con PersistentDataContainer para que la interacción no afecte a otros aldeanos.
 - Al hacer clic derecho, inicia un diálogo por etapas: bienvenida, origen de la colisión de mundos, libertad de roles y exploración Celestial/Dracónica.
 - El NPC se restaura al reiniciar el servidor si estaba configurado; no se duplica si la entidad persistente sigue cargada.
 
-### Comandos de Aevian
+### Comandos de Elyndra
 ```text
-/aenpc architect create
-/aenpc architect status
-/aenpc architect respawn
-/aenpc architect remove
+/aenpc elyndra create
+/aenpc elyndra status
+/aenpc elyndra respawn
+/aenpc elyndra remove
 ```
-`create` debe ejecutarse dentro del lobby, en el lugar y mirando hacia donde quieras que aparezca Aevian. `remove` desactiva y retira la entidad; no elimina los demás perfiles NPC.
+`create` debe ejecutarse dentro del lobby, en el lugar y mirando hacia donde quieras que aparezca Elyndra. `remove` desactiva y retira la entidad; no elimina los demás perfiles NPC.
 
-**Alcance de esta primera entrega:** el diálogo avanza al volver a hacer clic derecho. Todavía no abre una GUI ni ejecuta teletransportes a portales; esas acciones se conectarán cuando se definan los destinos reales del lobby. La apariencia actual usa un aldeano bibliotecario protegido como entidad base; la skin/modelo anime personalizado se integrará después mediante el sistema visual del cliente.
+**Alcance de esta primera entrega:** el diálogo avanza al volver a hacer clic derecho. Todavía no abre una GUI ni ejecuta teletransportes a portales; esas acciones se conectarán cuando se definan los destinos reales del lobby. La apariencia actual usa un aldeano protegido como entidad provisional de servidor; la apariencia femenina anime y el modelo personalizado todavía no están implementados; la skin/modelo anime personalizado se integrará después mediante el sistema visual del cliente.
 
 # AETHERIUM NPC LIFE
 
@@ -291,3 +291,11 @@ Rangos mínimos de liderazgo:
 - El rango de calidad no concede autoridad ni liderazgo: estos datos siguen separados en `military-rank` y `MilitaryUnit`.
 - Compatibilidad de esta versión: Paper 1.21.4 y Java 21.
 
+
+
+## v1.8.1 — Elyndra, la Primera Existencia
+- Se reemplaza el concepto anterior de Aevian por **Elyndra**, primera existencia y Santa del Arquitecto.
+- Elyndra sirve al Arquitecto y no se presenta como creadora ni como igual a él.
+- Su identidad única queda guardada como `elyndra_first_existence` en `elyndra.yml`, con restauración al reiniciar y protección contra daño.
+- Comandos: `/aenpc elyndra create|status|respawn|remove` (también acepta `/aenpc santa`).
+- La entidad actual es un marcador provisional basado en aldeano de Paper. La skin femenina, modelo 3D, animaciones y efectos celestiales se integrarán posteriormente con AETHERIUM-VISUALS/Aetherium-3D.
