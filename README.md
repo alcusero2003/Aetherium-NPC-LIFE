@@ -1,5 +1,26 @@
 # AETHERIUM NPC LIFE
 
+## v1.8.0 — Aevian, El Arquitecto Primordial
+- Se incorpora un NPC único para el lobby principal: Aevian, El Arquitecto Primordial.
+- Se crea desde la ubicación del administrador y guarda mundo, coordenadas, orientación e identidad en `architect.yml`.
+- La entidad se protege contra daño, no desaparece por distancia, no recoge objetos, no tiene IA de movimiento y no colisiona con jugadores.
+- Se identifica con PersistentDataContainer para que la interacción no afecte a otros aldeanos.
+- Al hacer clic derecho, inicia un diálogo por etapas: bienvenida, origen de la colisión de mundos, libertad de roles y exploración Celestial/Dracónica.
+- El NPC se restaura al reiniciar el servidor si estaba configurado; no se duplica si la entidad persistente sigue cargada.
+
+### Comandos de Aevian
+```text
+/aenpc architect create
+/aenpc architect status
+/aenpc architect respawn
+/aenpc architect remove
+```
+`create` debe ejecutarse dentro del lobby, en el lugar y mirando hacia donde quieras que aparezca Aevian. `remove` desactiva y retira la entidad; no elimina los demás perfiles NPC.
+
+**Alcance de esta primera entrega:** el diálogo avanza al volver a hacer clic derecho. Todavía no abre una GUI ni ejecuta teletransportes a portales; esas acciones se conectarán cuando se definan los destinos reales del lobby. La apariencia actual usa un aldeano bibliotecario protegido como entidad base; la skin/modelo anime personalizado se integrará después mediante el sistema visual del cliente.
+
+# AETHERIUM NPC LIFE
+
 ## v1.5.0 — IA de mando estratégico
 - Se añade `StrategicCommandService`, una IA propia basada en reglas, sin API externa ni servicio de pago.
 - Cada unidad puede activar o desactivar su mando estratégico de forma independiente; queda persistido en YAML.
