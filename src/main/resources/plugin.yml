@@ -14,3 +14,6 @@ permissions:
   aetherium.npc.admin:
     description: Permite administrar los NPC de AETHERIUM.
     default: op
+  aetherium.npc.view:
+    description: Permite consultar la lista y las fichas de NPC desde el mod AETHERIUM-VISUALS.
+    default: op

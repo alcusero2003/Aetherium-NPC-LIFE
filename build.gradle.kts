@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "com.aetherium.npc"
-version = "1.8.0"
+version = "1.9.0"
 
 repositories {
     // Espejo de Maven Central para evitar respuestas HTTP 429.

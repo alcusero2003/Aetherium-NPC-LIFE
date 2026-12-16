@@ -1,6 +1,7 @@
 package com.aetherium.npc;
 
 import com.aetherium.npc.command.NpcCommand;
+import com.aetherium.npc.net.NpcMenuService;
 import com.aetherium.npc.service.AelyraWelcomeService;
 import com.aetherium.npc.service.MilitaryUnitService;
 import com.aetherium.npc.service.NpcEntityService;
@@ -27,6 +28,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private com.aetherium.npc.service.TerritoryAiService territoryAiService;
     private com.aetherium.npc.service.StrategicCommandService strategicCommandService;
     private AelyraWelcomeService aelyraWelcomeService;
+    private NpcMenuService npcMenuService;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -54,6 +56,8 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
                 new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService));
         aelyraWelcomeService = new AelyraWelcomeService(this, npcRepository);
         getServer().getPluginManager().registerEvents(aelyraWelcomeService, this);
+        npcMenuService = new NpcMenuService(this, npcRepository);
+        npcMenuService.register();
         orderService.start();
         combatService.start();
         territoryAiService.start();
@@ -65,6 +69,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     }
 
     @Override public void onDisable() {
+        if (npcMenuService != null) npcMenuService.unregister();
         if (orderService != null) orderService.stop();
         if (combatService != null) combatService.stop();
         if (territoryAiService != null) territoryAiService.stop();
