@@ -42,6 +42,7 @@ public final class NpcRepository {
                 p.setCreatedAt(y.getLong("created-at",System.currentTimeMillis()));
                 String entity=y.getString("entity-id");if(entity!=null&&!entity.isBlank())p.setEntityId(UUID.fromString(entity));
                 p.setWorldName(y.getString("world"));p.setX(y.getDouble("x"));p.setY(y.getDouble("y"));p.setZ(y.getDouble("z"));
+                p.setMerchantShopId(y.getString("merchant-shop-id"));
                 p.setOrderType(NpcOrderType.valueOf(y.getString("order.type","IDLE")));
                 p.setOrderWorld(y.getString("order.world"));p.setOrderX(y.getDouble("order.x"));p.setOrderY(y.getDouble("order.y"));p.setOrderZ(y.getDouble("order.z"));
                 List<NpcRoutePoint> points=new ArrayList<>();
@@ -66,6 +67,7 @@ public final class NpcRepository {
             y.set("profession-experience",p.getProfessionExperience());y.set("military-experience",p.getMilitaryExperience());y.set("quality-experience",p.getQualityExperience());
             y.set("released",p.isReleased());y.set("combat-enabled",p.isCombatEnabled());y.set("created-at",p.getCreatedAt());y.set("entity-id",p.getEntityId()==null?null:p.getEntityId().toString());
             y.set("world",p.getWorldName());y.set("x",p.getX());y.set("y",p.getY());y.set("z",p.getZ());
+            y.set("merchant-shop-id",p.getMerchantShopId());
             y.set("order.type",p.getOrderType().name());y.set("order.world",p.getOrderWorld());
             y.set("order.x",p.getOrderX());y.set("order.y",p.getOrderY());y.set("order.z",p.getOrderZ());
             List<Map<String,Object>> points=new ArrayList<>();
@@ -79,6 +81,7 @@ public final class NpcRepository {
     }
     public void add(NpcProfile p){profiles.put(p.getId(),p);}
     public Optional<NpcProfile> find(UUID id){return Optional.ofNullable(profiles.get(id));}
+    public Optional<NpcProfile> findByEntityId(UUID entityId){return profiles.values().stream().filter(p->entityId.equals(p.getEntityId())).findFirst();}
     public Collection<NpcProfile> all(){return profiles.values();}
     public int size(){return profiles.size();}
 }

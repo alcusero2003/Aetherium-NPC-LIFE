@@ -27,6 +27,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private com.aetherium.npc.service.TerritoryAiService territoryAiService;
     private com.aetherium.npc.service.StrategicCommandService strategicCommandService;
     private AelyraWelcomeService aelyraWelcomeService;
+    private com.aetherium.npc.service.NpcMerchantService merchantService;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -52,6 +53,8 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         strategicCommandService = new com.aetherium.npc.service.StrategicCommandService(this, militaryUnitService, npcRepository, npcEntityService, combatService);
         Objects.requireNonNull(getCommand("aenpc")).setExecutor(
                 new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService));
+        merchantService = new com.aetherium.npc.service.NpcMerchantService(this, npcRepository);
+        getServer().getPluginManager().registerEvents(merchantService, this);
         aelyraWelcomeService = new AelyraWelcomeService(this, npcRepository);
         getServer().getPluginManager().registerEvents(aelyraWelcomeService, this);
         orderService.start();
