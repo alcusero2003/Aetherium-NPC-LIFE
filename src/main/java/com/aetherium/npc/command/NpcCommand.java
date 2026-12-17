@@ -43,8 +43,29 @@ public final class NpcCommand implements CommandExecutor {
             case "role-list"->roleList(sender);
             case "quality"->setRank(sender,args,"quality");case "ranks"->ranks(sender,args);case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
             case "unit"->setText(sender,args,false);case "campaign"->campaign(sender,args);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);case "strategy"->strategy(sender,args);
+            case "merchant"->merchant(sender,args);
             default->help(sender);
         }return true;
+    }
+
+    private void merchant(CommandSender sender,String[] args){
+        if(args.length==4&&args[1].equalsIgnoreCase("link")){
+            NpcProfile profile=find(sender,new String[]{args[0],args[2]});
+            if(profile==null)return;
+            if(profile.getProfession()!=Profession.MERCHANT){sender.sendMessage(ChatColor.RED+"El perfil debe tener profesión MERCHANT.");return;}
+            if(!args[3].matches("[a-z0-9_.:-]{2,96}")){sender.sendMessage(ChatColor.RED+"ID de tienda inválido.");return;}
+            profile.setMerchantShopId(args[3]);save(sender);
+            sender.sendMessage(ChatColor.GREEN+"Comerciante vinculado al mercado "+args[3]+". Al hacer clic derecho abrirá su tienda.");
+            return;
+        }
+        if(args.length==3&&args[1].equalsIgnoreCase("unlink")){
+            NpcProfile profile=find(sender,new String[]{args[0],args[2]});
+            if(profile==null)return;
+            profile.setMerchantShopId(null);save(sender);
+            sender.sendMessage(ChatColor.YELLOW+"Mercado desvinculado del NPC "+profile.getName()+".");
+            return;
+        }
+        sender.sendMessage(ChatColor.YELLOW+"/aenpc merchant link <uuid_npc> <shopId> | merchant unlink <uuid_npc>");
     }
 
     private void create(CommandSender s,String[] a){
@@ -510,6 +531,7 @@ public final class NpcCommand implements CommandExecutor {
         s.sendMessage(ChatColor.GOLD+"AETHERIUM NPC LIFE v"+plugin.getPluginMeta().getVersion());
         s.sendMessage(ChatColor.YELLOW+"/aenpc create <nombre> <profesion> | list | info <uuid>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc spawn <uuid> | despawn <uuid>");
+        s.sendMessage(ChatColor.YELLOW+"/aenpc merchant link <uuid_npc> <shopId> | merchant unlink <uuid_npc>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc profession <uuid> <rango> | military <uuid> <rango> | quality <uuid> <rango>");
         s.sendMessage(ChatColor.YELLOW+"/aenpc role <uuid_npc> <especializacion> | role-list");
         s.sendMessage(ChatColor.YELLOW+"/aenpc faction <uuid> <nombre> | unit <uuid> <nombre>");
