@@ -34,6 +34,7 @@ public final class NpcProfile {
     public double getLoyalty(){return loyalty;} public long getProfessionExperience(){return professionExperience;}
     public long getMilitaryExperience(){return militaryExperience;} public long getQualityExperience(){return qualityExperience;} public boolean isReleased(){return released;} public boolean isCombatEnabled(){return combatEnabled;}
     public long getCreatedAt(){return createdAt;} public UUID getEntityId(){return entityId;} public String getWorldName(){return worldName;}
+    public String getMerchantShopId(){return merchantShopId;} public void setMerchantShopId(String v){merchantShopId=v;}
     public double getX(){return x;} public double getY(){return y;} public double getZ(){return z;}
     public NpcOrderType getOrderType(){return orderType;} public String getOrderWorld(){return orderWorld;}
     public double getOrderX(){return orderX;} public double getOrderY(){return orderY;} public double getOrderZ(){return orderZ;}
