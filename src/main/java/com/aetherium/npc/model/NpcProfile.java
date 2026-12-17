@@ -11,6 +11,7 @@ public final class NpcProfile {
     private String professionalRank, militaryRank, qualityRank, socialStatus, faction, unit;
     private MilitaryRole militaryRole = MilitaryRole.UNASSIGNED;
     private UUID ownerId, entityId;
+    private String merchantShopId;
     private double loyalty, x, y, z, orderX, orderY, orderZ;
     private long professionExperience, militaryExperience, qualityExperience, createdAt;
     private boolean released, combatEnabled;
