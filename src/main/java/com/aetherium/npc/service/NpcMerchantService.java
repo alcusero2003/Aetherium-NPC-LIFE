@@ -50,7 +50,8 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
     private volatile Object provider;
     private volatile Class<?> apiType;
 
-    private record ShopSession(String shopId, UUID npcEntityId, long expiresAt) { }
+    private record ShopSession(String shopId, UUID npcEntityId, String worldId, long expiresAt) { }
+    private record ResolvedShop(String shopId, String worldId) { }
     private record CatalogItem(String key, long stock, long unitPrice) { }
 
     public NpcMerchantService(AetheriumNpcPlugin plugin, NpcRepository repository) {
@@ -65,26 +66,33 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
 
     @EventHandler public void onMerchantInteract(PlayerInteractEntityEvent event) {
         NpcProfile profile = repository.findByEntityId(event.getRightClicked().getUniqueId()).orElse(null);
-        if (profile == null || profile.getProfession() != Profession.MERCHANT
-                || profile.getMerchantShopId() == null || profile.getMerchantShopId().isBlank()) return;
+        if (profile == null || profile.getProfession() != Profession.MERCHANT) return;
+        ResolvedShop shop = resolveShop(profile);
+        if (shop == null) return;
+        if (shop.worldId() != null && !shop.worldId().isBlank()
+                && !shop.worldId().equalsIgnoreCase(event.getRightClicked().getWorld().getName())) {
+            event.getPlayer().sendMessage(ChatColor.RED + "Este mercado pertenece al mundo " + shop.worldId() + ".");
+            return;
+        }
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (player.getListeningPluginChannels().contains(BUY_CHANNEL)) openFabricShop(player, profile);
-        else openShop(player, profile);
+        if (player.getListeningPluginChannels().contains(BUY_CHANNEL)) openFabricShop(player, profile, shop);
+        else openShop(player, profile, shop);
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
         sessions.remove(event.getPlayer().getUniqueId());
     }
 
-    private void openFabricShop(Player player, NpcProfile profile) {
+    private void openFabricShop(Player player, NpcProfile profile, ResolvedShop shop) {
         if (!connect()) {
             sendResult(player, false, "El mercado de este comerciante no está disponible.");
             return;
         }
-        String shopId = profile.getMerchantShopId();
+        String shopId = shop.shopId();
         UUID npcEntityId = profile.getEntityId();
-        ShopSession session = new ShopSession(shopId, npcEntityId, System.currentTimeMillis() + SESSION_LIFETIME_MS);
+        ShopSession session = new ShopSession(shopId, npcEntityId, shop.worldId(),
+                System.currentTimeMillis() + SESSION_LIFETIME_MS);
         sessions.put(player.getUniqueId(), session);
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
@@ -165,6 +173,8 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
 
         Entity npc = session.npcEntityId() == null ? null : Bukkit.getEntity(session.npcEntityId());
         if (npc == null || !npc.isValid() || !npc.getWorld().equals(player.getWorld())
+                || (session.worldId() != null && !session.worldId().isBlank()
+                    && !session.worldId().equalsIgnoreCase(npc.getWorld().getName()))
                 || npc.getLocation().distanceSquared(player.getLocation()) > 64.0) {
             sessions.remove(player.getUniqueId());
             sendResult(player, false, "Debes estar cerca del comerciante para comprar.");
@@ -186,7 +196,7 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
                             + " AC. Reclama con /tienda reclamar.");
                     NpcProfile profile = repository.findByEntityId(session.npcEntityId()).orElse(null);
                     if (profile != null && session.equals(sessions.get(player.getUniqueId())))
-                        openFabricShop(player, profile);
+                        openFabricShop(player, profile, new ResolvedShop(requestedShop, session.worldId()));
                 });
             } catch (ReflectiveOperationException ex) {
                 Throwable cause = ex.getCause() == null ? ex : ex.getCause();
@@ -217,12 +227,12 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
         return message.length() > 120 ? message.substring(0, 120) : message;
     }
 
-    private void openShop(Player player, NpcProfile profile) {
+    private void openShop(Player player, NpcProfile profile, ResolvedShop shop) {
         if (!connect()) {
             player.sendMessage(ChatColor.RED + "El mercado de este comerciante no está disponible.");
             return;
         }
-        String shopId = profile.getMerchantShopId();
+        String shopId = shop.shopId();
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
                 Method stockMethod = apiType.getMethod("stockSnapshot", String.class);
@@ -295,6 +305,32 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
                 });
             }
         });
+    }
+
+    private ResolvedShop resolveShop(NpcProfile profile) {
+        String explicitlyLinked = profile.getMerchantShopId();
+        if (explicitlyLinked != null && !explicitlyLinked.isBlank())
+            return new ResolvedShop(explicitlyLinked, null);
+
+        var civilizations = Bukkit.getPluginManager().getPlugin("AETHERIUM-CIVILIZATIONS");
+        if (civilizations == null || !civilizations.isEnabled()) return null;
+        try {
+            Object markets = civilizations.getClass().getMethod("markets").invoke(civilizations);
+            Method lookup = markets.getClass().getMethod("forMerchantNpc", String.class);
+            java.util.Optional<?> found = (java.util.Optional<?>) lookup.invoke(markets, profile.getId().toString());
+            if (found.isEmpty() && profile.getEntityId() != null)
+                found = (java.util.Optional<?>) lookup.invoke(markets, profile.getEntityId().toString());
+            if (found.isEmpty()) return null;
+            Object merchantShop = found.get();
+            String shopId = (String) merchantShop.getClass().getMethod("shopId").invoke(merchantShop);
+            String worldId = (String) merchantShop.getClass().getMethod("worldId").invoke(merchantShop);
+            if (shopId == null || shopId.isBlank()) return null;
+            return new ResolvedShop(shopId, worldId);
+        } catch (ReflectiveOperationException ex) {
+            plugin.getLogger().warning("No se pudo resolver el mercado de civilización para NPC "
+                    + profile.getId() + ": " + ex.getMessage());
+            return null;
+        }
     }
 
     private boolean connect() {
