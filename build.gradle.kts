@@ -1,10 +1,9 @@
 plugins { java }
 
 group = "com.aetherium.npc"
-version = "1.8.0"
+version = "1.9.0"
 
 repositories {
-    // Espejo de Maven Central para evitar respuestas HTTP 429.
     maven("https://maven-central.storage-download.googleapis.com/maven2/")
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://maven.citizensnpcs.co/repo")
