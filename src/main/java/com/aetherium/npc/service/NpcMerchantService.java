@@ -55,8 +55,7 @@ public final class NpcMerchantService implements Listener {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
                 Method stockMethod = apiType.getMethod("stockSnapshot", String.class);
-                Method quoteMethod = apiType.getMethod("quote", String.class, String.class,
-                        long.class, long.class, long.class);
+                Method quoteMethod = apiType.getMethod("quote", String.class, String.class, long.class);
                 @SuppressWarnings("unchecked")
                 Map<String, Long> stock = (Map<String, Long>) stockMethod.invoke(provider, shopId);
                 Bukkit.getScheduler().runTask(plugin, () -> {
@@ -72,7 +71,7 @@ public final class NpcMerchantService implements Listener {
                         Material material = Material.matchMaterial(entry.getKey());
                         if (material == null || material.isAir()) continue;
                         try {
-                            Object quote = quoteMethod.invoke(provider, shopId, entry.getKey(), 1L, 0L, 0L);
+                            Object quote = quoteMethod.invoke(provider, shopId, entry.getKey(), 1L);
                             long price = ((Number) quote.getClass().getMethod("unitPriceAc").invoke(quote)).longValue();
                             ItemStack icon = new ItemStack(material);
                             ItemMeta meta = icon.getItemMeta();
@@ -111,9 +110,8 @@ public final class NpcMerchantService implements Listener {
         player.closeInventory();
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             try {
-                Method purchase = apiType.getMethod("purchase", UUID.class, String.class, String.class,
-                        long.class, long.class, long.class);
-                Object receipt = purchase.invoke(provider, player.getUniqueId(), holder.shopId, material, quantity, 0L, 0L);
+                Method purchase = apiType.getMethod("purchase", UUID.class, String.class, String.class, long.class);
+                Object receipt = purchase.invoke(provider, player.getUniqueId(), holder.shopId, material, quantity);
                 long total = ((Number) receipt.getClass().getMethod("totalPriceAc").invoke(receipt)).longValue();
                 Bukkit.getScheduler().runTask(plugin, () -> {
                     if (player.isOnline()) player.sendMessage(ChatColor.GREEN + "Compra confirmada: "
