@@ -4,7 +4,7 @@ main: com.aetherium.npc.AetheriumNpcPlugin
 api-version: '1.21'
 author: AETHERIUM
 description: Sistema modular de NPC, profesiones, jerarquias, vida y comerciantes de civilizaciones.
-softdepend: [Citizens, AetheriumEconomy, AETHERIUM-CIVILIZATIONS]
+softdepend: [AetheriumCore, Citizens, AetheriumEconomy, AETHERIUM-CIVILIZATIONS]
 commands:
   aenpc:
     description: Administracion del sistema AETHERIUM NPC.
