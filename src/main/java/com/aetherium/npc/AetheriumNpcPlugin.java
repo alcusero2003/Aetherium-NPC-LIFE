@@ -1,5 +1,7 @@
 package com.aetherium.npc;
 
+import com.aetherium.integration.AetheriumCoreLink;
+
 import com.aetherium.npc.command.NpcCommand;
 import com.aetherium.npc.service.AelyraWelcomeService;
 import com.aetherium.npc.service.MilitaryUnitService;
@@ -28,6 +30,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private com.aetherium.npc.service.StrategicCommandService strategicCommandService;
     private AelyraWelcomeService aelyraWelcomeService;
     private com.aetherium.npc.service.NpcMerchantService merchantService;
+    private AetheriumCoreLink coreLink;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -61,6 +64,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         combatService.start();
         territoryAiService.start();
         strategicCommandService.start();
+        coreLink = AetheriumCoreLink.connect(this, "aetherium:npc-life");
         getLogger().info("AETHERIUM NPC LIFE v" + getPluginMeta().getVersion()
                 + " habilitado. Perfiles: " + npcRepository.size()
                 + " | unidades militares: " + militaryUnitRepository.all().size()
@@ -79,6 +83,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         } catch (IOException exception) {
             getLogger().severe("No se pudieron guardar los datos NPC/militares: " + exception.getMessage());
         }
+        if (coreLink != null) coreLink.close();
     }
     public NpcRepository getNpcRepository() { return npcRepository; }
     public NpcEntityService getNpcEntityService() { return npcEntityService; }
