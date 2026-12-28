@@ -1,7 +1,7 @@
 name: Aetherium-NPC-LIFE
 version: '${version}'
 main: com.aetherium.npc.AetheriumNpcPlugin
-api-version: '1.21'
+api-version: '26.4.1'
 author: AETHERIUM
 description: Sistema modular de NPC, profesiones, jerarquias, vida y comerciantes de civilizaciones.
 softdepend: [AetheriumCore, Citizens, AetheriumEconomy, AETHERIUM-CIVILIZATIONS]
