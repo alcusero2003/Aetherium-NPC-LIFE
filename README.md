@@ -17,7 +17,7 @@
 /aenpc strategy log <uuid_unidad>
 /aenpc strategy log recent
 ```
-**Alcance y límites:** esta primera IA de mando evalúa combates locales contra monstruos hostiles vanilla. No simula todavía inteligencia diplomática, moral, suministros reales, PvP, batallas entre facciones NPC ni rutas estratégicas entre objetivos de campaña. La solicitud de refuerzos se limita a unidades hermanas con comandante materializado y de la misma facción, dentro del rango configurado. La compilación CI no sustituye pruebas dentro de Paper 1.21.4.
+**Alcance y límites:** esta primera IA de mando evalúa combates locales contra monstruos hostiles vanilla. No simula todavía inteligencia diplomática, moral, suministros reales, PvP, batallas entre facciones NPC ni rutas estratégicas entre objetivos de campaña. La solicitud de refuerzos se limita a unidades hermanas con comandante materializado y de la misma facción, dentro del rango configurado. La compilación CI no sustituye pruebas dentro de Paper 26.4.1.
 
 
 ## v1.4.0 — IA territorial propia
@@ -57,7 +57,7 @@ territory-ai:
 **Límites:** el radio define el área estratégica y permite organizar defensas, pero esta versión todavía no captura territorios automáticamente, no detecta presencia enemiga, no crea fronteras visuales ni inicia combates entre facciones. El control sigue siendo administrativo. Las guarniciones quedan registradas, pero todavía no reciben IA exclusiva de defensa territorial.
 
 
-Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
+Plugin modular de NPC para AETHERIUM. Paper 26.4.1 · Java 25.
 
 ## v1.2.0 — Campañas militares y objetivos estratégicos
 - Campañas persistentes entre dos facciones, con UUID propio y estados **En curso**, **Tregua** y **Finalizada**.
@@ -98,7 +98,7 @@ Plugin modular de NPC para AETHERIUM. Paper 1.21.4 · Java 21.
 /aenpc role <uuid_npc> domador
 ```
 
-**Límites:** el ingeniero no construye fortificaciones automáticamente; el operador de asedio usa un proyectil Bukkit y no crea máquinas ni destruye bloques; el domador todavía no invoca ni administra monturas. La compilación CI no sustituye una prueba dentro de Paper 1.21.4.
+**Límites:** el ingeniero no construye fortificaciones automáticamente; el operador de asedio usa un proyectil Bukkit y no crea máquinas ni destruye bloques; el domador todavía no invoca ni administra monturas. La compilación CI no sustituye una prueba dentro de Paper 26.4.1.
 
 ## v1.0.0 — Conducta de combate por especialización
 - **Arqueros, ballesteros y magos de guerra:** mantienen una distancia de combate, retroceden si el enemigo se acerca demasiado y buscan una posición de tiro si queda fuera de alcance.
@@ -268,5 +268,5 @@ Rangos mínimos de liderazgo:
 - El umbral se configura en `progression.quality-xp-per-rank` (predeterminado: 100 puntos). El mérito sobrante se conserva al promover.
 - El mérito se concede únicamente mediante el comando administrativo; no se simula progresión automática por combate, trabajo o nivel.
 - El rango de calidad no concede autoridad ni liderazgo: estos datos siguen separados en `military-rank` y `MilitaryUnit`.
-- Compatibilidad de esta versión: Paper 1.21.4 y Java 21.
+- Compatibilidad de esta versión: Paper 26.4.1 y Java 25.
 
