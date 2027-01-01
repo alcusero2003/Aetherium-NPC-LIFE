@@ -1,0 +1,43 @@
+# Inteligencia artificial de los NPC. Tras cambiar este archivo: /aenpc dialogos
+#
+# Sirve cualquier servicio con la API "chat completions" compatible con OpenAI. Elige UNO:
+#
+#  Ollama (gratis, en la misma PC del servidor; instala Ollama y ejecuta: ollama pull qwen2.5:3b)
+#    url: "http://localhost:11434/v1/chat/completions"
+#    modelo: "qwen2.5:3b"
+#    clave: ""
+#
+#  Servicios por internet (necesitan clave; el modelo y el precio los indica cada servicio)
+#    Groq:        https://api.groq.com/openai/v1/chat/completions
+#    OpenRouter:  https://openrouter.ai/api/v1/chat/completions
+#    Google:      https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+#    OpenAI:      https://api.openai.com/v1/chat/completions
+#    Anthropic:   https://api.anthropic.com/v1/chat/completions
+#
+# La clave también puede ir en la variable de entorno AETHERIUM_NPC_IA_KEY. No compartas este archivo.
+# Con un servicio por internet, lo que escriben los jugadores se envía a ese servicio.
+activado: true
+url: "http://localhost:11434/v1/chat/completions"
+modelo: "qwen2.5:3b"
+clave: ""
+
+# El NPC saluda al abrir la conversación (cuenta como una consulta a la IA).
+saludo: true
+max_tokens: 200
+# Algunos servicios piden "max_completion_tokens".
+campo_max_tokens: "max_tokens"
+temperatura: 0.8
+memoria_mensajes: 12
+espera_maxima_segundos: 30
+espera_segundos: 3
+mensajes_por_dia: 100
+maximo_a_la_vez: 6
+
+# Instrucciones para todos los NPC. Se puede usar {nombre} {profesion} {jugador}.
+instrucciones: >-
+  Eres {nombre}, {profesion} que vive en AETHERIUM, un mundo de fantasía dentro de Minecraft.
+  Conversas con el jugador {jugador} como un habitante de ese mundo, sobre lo que él quiera.
+  Responde siempre en el idioma del jugador, en una a tres frases cortas, sin listas ni formato.
+  Mantén tu personaje y un lenguaje apto para todas las edades.
+  Tú solo hablas: si te pide que lo sigas, patrulles, pelees o trabajes para él, dile que use los botones.
+  No inventes que le entregaste objetos o dinero.

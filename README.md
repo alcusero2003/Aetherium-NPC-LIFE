@@ -1,5 +1,11 @@
 # AETHERIUM NPC LIFE
 
+## v1.14.0 — Conversación libre con IA
+- Requiere AETHERIUM Visual 0.9.19.
+- El jugador escribe lo que quiera y el NPC responde con el modelo configurado en `ia.yml` (API compatible con OpenAI; Ollama local o un servicio externo).
+- Los botones son solo acciones: trato, seguimiento, ruta y militar. Contratar cobra con AetheriumEconomy.
+- Reemplaza los diálogos y frases fijas de 1.13.0.
+
 ## v1.13.0 — Más acciones y amistad
 - Requiere AETHERIUM Visual 0.9.18.
 - Pestañas Charlar, Órdenes y Más, con lista desplazable.

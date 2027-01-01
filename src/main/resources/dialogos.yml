@@ -1,33 +1,34 @@
-# Conversaciones de los NPC (se ven con el mod AETHERIUM Visual).
+# NPC en la ventana de conversación (mod AETHERIUM Visual). Lo que dicen lo escribe la IA (ver ia.yml).
 # Tras cambiar este archivo: /aenpc dialogos
 #
 # IMAGEN de cada NPC (lado izquierdo de la pantalla):
 #   plugins/AETHERIUM-Control/imagenes/npc/<nombre>.png
 # El nombre va en minúsculas, sin acentos y con _ en vez de espacios: "Don José" -> don_jose.png
 # Después ejecuta /aetheriumcontrol reload. Mientras no haya imagen se ve el personaje.
-#
-# En las frases, {jugador} se cambia por el nombre del jugador.
 activado: true
 
+contratar:
+  # Precio en AC. Se paga con AetheriumEconomy y va a la cuenta del propio NPC. 0 = gratis.
+  precio: 500
+
 botones:
-  hablar: "Hablar"
   comerciar: "Comerciar"
-  info: "¿Quién eres?"
+  contratar: "Contratar"
+  despedir: "Despedir"
+  regalar: "Dar regalo"
+  estado: "Estado"
   seguir: "Sígueme"
-  quedarse: "Quédate aquí"
-  consejo: "Dame un consejo"
-  rumores: "¿Qué se cuenta?"
-  historia: "Tu historia"
-  secreto: "Un secreto"
   venir: "Ven aquí"
+  quedarse: "Quédate aquí"
   detener: "Detente"
   marcar_ruta: "Marcar punto"
   patrullar: "Patrullar"
   borrar_ruta: "Borrar ruta"
+  alistar: "Alistar"
+  licenciar: "Licenciar"
+  rol: "Cambiar rol"
   defender: "Defender"
   no_defender: "No pelear"
-  regalar: "Dar regalo"
-  estado: "Estado"
 
 # Objetos que aceptan como regalo y cuánta amistad dan. Se entrega UNO del que se tenga en la mano.
 regalos:
@@ -39,55 +40,12 @@ regalos:
   DIAMOND: 15
 regalo_espera_minutos: 60
 
-respuestas:
-  seguir: "¡Voy contigo!"
-  quedarse: "Me quedo aquí."
-  venir: "¡Ya voy!"
-  detener: "De acuerdo, paro."
-  patrullar: "Empiezo la ronda."
-  sin_confianza: "Aún no nos conocemos lo suficiente."
-  regalo_si: "¡Muchas gracias, {jugador}!"
-  regalo_no: "Ten en la mano algo que me guste: pan, manzana, flor, pastel, esmeralda o diamante."
-
-general:
-  saludos:
-    - "Hola, {jugador}. ¿En qué puedo ayudarte?"
-  frases:
-    - "Estas tierras guardan muchas historias."
-    - "Que tengas un buen viaje."
-  consejos:
-    - "Lleva siempre comida antes de salir de viaje."
-    - "Una cama a tiempo ahorra muchos sustos."
-  rumores:
-    - "Dicen que de noche se oyen ruidos bajo las colinas."
-    - "Un viajero contó que vio luces sobre el bosque."
-  historia:
-    - "Llegué aquí hace tiempo y decidí quedarme."
-  secretos:
-    - "Nunca se lo conté a nadie: sueño con viajar más allá del horizonte."
-
-por_profesion:
-  MERCHANT:
-    saludos:
-      - "¡Bienvenido, {jugador}! Echa un vistazo a mi mercancía."
-    frases:
-      - "Los precios cambian según las existencias."
-  BLACKSMITH:
-    saludos:
-      - "El fuego de la forja está listo, {jugador}."
-    frases:
-      - "Un buen acero se templa con paciencia."
-
 # Ajustes propios de un NPC (por su nombre). Todo es opcional.
-# Puede definir saludos, frases, consejos, rumores, historia y secretos.
-# "Un secreto" solo se cuenta a partir de 50 de amistad.
-# "botones" agrega hasta 8 botones en la pestaña Más; el comando lo ejecuta el jugador con sus permisos.
+#  personalidad: cómo es y qué sabe; la IA la usa para hablar como él.
+#  botones: hasta 8 botones en la pestaña Trato; el comando lo ejecuta el jugador con sus permisos.
 npcs: {}
 #  Aelyra:
 #    imagen: aelyra
-#    saludos:
-#      - "¡Qué alegría verte, {jugador}!"
-#    frases:
-#      - "Las estrellas brillan especialmente esta noche."
+#    personalidad: "Alegre y curiosa. Cuida estas tierras y le encanta recibir viajeros."
 #    botones:
 #      - { texto: "Ir al inicio", comando: "spawn" }
