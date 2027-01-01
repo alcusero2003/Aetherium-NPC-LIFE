@@ -85,6 +85,22 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         messenger.registerOutgoingPluginChannel(plugin, DIALOGUE_CHANNEL);
         messenger.registerIncomingPluginChannel(plugin, ACTION_CHANNEL, this);
         reload();
+        Bukkit.getScheduler().runTaskTimer(plugin, this::holdStill, 5L, 5L);
+    }
+
+    /** Mientras conversan, un NPC sin orden no se va paseando: se queda y mira al jugador. */
+    private void holdStill() {
+        sessions.forEach((playerId, session) -> {
+            Player player = Bukkit.getPlayer(playerId);
+            NpcProfile profile = repository.find(session.npcId).orElse(null);
+            if (player == null || profile == null || profile.getEntityId() == null) return;
+            if (profile.getOrderType() != NpcOrderType.IDLE) return;
+            if (Bukkit.getEntity(profile.getEntityId()) instanceof Mob mob && mob.getWorld().equals(player.getWorld())
+                    && mob.getLocation().distanceSquared(player.getLocation()) <= 64.0) {
+                mob.getPathfinder().stopPathfinding();
+                mob.lookAt(player);
+            }
+        });
     }
 
     public void reload() {
@@ -170,7 +186,11 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
                     friendship.points(player.getUniqueId(), profile.getId()) >= NpcFriendship.FRIEND
                             ? random(profile, "secretos")
                             : text("respuestas.sin_confianza", "Aún no nos conocemos lo suficiente."));
-            case "trade" -> merchants.trade(player, profile);
+            case "trade" -> {
+                // El mercado reemplaza la ventana: la conversación termina aquí.
+                sessions.remove(player.getUniqueId());
+                merchants.trade(player, profile);
+            }
             case "gift" -> gift(player, profile, npc);
             case "status" -> send(player, REPLY, profile, npc, "Orden: " + orderName(profile.getOrderType())
                     + ". Puntos de ruta: " + profile.getRoutePoints().size()
