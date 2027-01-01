@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "com.aetherium.npc"
-version = "1.12.0"
+version = "1.13.0"
 
 repositories {
     maven("https://maven-central.storage-download.googleapis.com/maven2/")

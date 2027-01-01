@@ -3,9 +3,11 @@ package com.aetherium.npc.service;
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.NpcOrderType;
 import com.aetherium.npc.model.NpcProfile;
+import com.aetherium.npc.model.NpcRoutePoint;
 import com.aetherium.npc.storage.NpcRepository;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
@@ -17,6 +19,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
 import java.io.ByteArrayInputStream;
@@ -25,6 +28,8 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,13 +44,18 @@ import java.util.concurrent.ConcurrentHashMap;
  * sigue funcionando como antes.
  */
 public final class NpcDialogueService implements Listener, PluginMessageListener {
-    private static final String DIALOGUE_CHANNEL = "aetherium:npc_dialogue";
+    private static final String DIALOGUE_CHANNEL = "aetherium:npc_dialogue_v2";
     private static final String ACTION_CHANNEL = "aetherium:npc_action";
-    private static final int PROTOCOL = 1;
+    private static final int PROTOCOL = 2;
     private static final int OPEN = 0;
     private static final int REPLY = 1;
     private static final int CLOSE = 2;
-    private static final int MAX_CUSTOM = 4;
+    private static final int MAX_CUSTOM = 8;
+    private static final int MAX_ROUTE = 16;
+    /** Pestañas de la ventana. */
+    private static final int CHAT = 0;
+    private static final int ORDERS = 1;
+    private static final int MORE = 2;
 
     private static final class Session {
         private final UUID npcId;
@@ -54,13 +64,14 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         private Session(UUID npcId) { this.npcId = npcId; }
     }
 
-    private record Button(String id, String label) { }
+    private record Button(String id, String label, int tab) { }
 
     private final AetheriumNpcPlugin plugin;
     private final NpcRepository repository;
     private final NpcOrderService orders;
     private final NpcMerchantService merchants;
     private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
+    private final NpcFriendship friendship;
     private YamlConfiguration texts;
 
     public NpcDialogueService(AetheriumNpcPlugin plugin, NpcRepository repository,
@@ -69,6 +80,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         this.repository = repository;
         this.orders = orders;
         this.merchants = merchants;
+        this.friendship = new NpcFriendship(plugin);
         var messenger = plugin.getServer().getMessenger();
         messenger.registerOutgoingPluginChannel(plugin, DIALOGUE_CHANNEL);
         messenger.registerIncomingPluginChannel(plugin, ACTION_CHANNEL, this);
@@ -79,6 +91,13 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         File file = new File(plugin.getDataFolder(), "dialogos.yml");
         if (!file.exists()) plugin.saveResource("dialogos.yml", false);
         texts = YamlConfiguration.loadConfiguration(file);
+        // Un dialogos.yml de una versión anterior toma de aquí lo que le falte.
+        try (var in = plugin.getResource("dialogos.yml")) {
+            if (in != null) texts.setDefaults(YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)));
+        } catch (IOException exception) {
+            plugin.getLogger().warning("No se pudieron leer los textos por defecto: " + exception.getMessage());
+        }
     }
 
     /** Verdadero si el clic derecho de este jugador abre el diálogo en vez del comportamiento anterior. */
@@ -95,6 +114,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         if (event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
         sessions.put(player.getUniqueId(), new Session(profile.getId()));
+        friendship.talked(player.getUniqueId(), profile.getId());
         send(player, OPEN, profile, event.getRightClicked(), greeting(profile));
     }
 
@@ -141,43 +161,127 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
             }
             case "info" -> send(player, REPLY, profile, npc, "Soy " + profile.getName() + ". Profesión: "
                     + profile.getProfession().displayName() + ". Rango: " + readable(profile.getProfessionalRank())
-                    + ". Calidad: " + profile.getQualityRank().replace('_', ' ') + ". Facción: " + readable(profile.getFaction()) + ".");
+                    + ". Calidad: " + profile.getQualityRank().replace('_', ' ') + ". Facción: "
+                    + readable(profile.getFaction()) + ".");
+            case "advice" -> send(player, REPLY, profile, npc, random(profile, "consejos"));
+            case "rumor" -> send(player, REPLY, profile, npc, random(profile, "rumores"));
+            case "story" -> send(player, REPLY, profile, npc, random(profile, "historia"));
+            case "secret" -> send(player, REPLY, profile, npc,
+                    friendship.points(player.getUniqueId(), profile.getId()) >= NpcFriendship.FRIEND
+                            ? random(profile, "secretos")
+                            : text("respuestas.sin_confianza", "Aún no nos conocemos lo suficiente."));
             case "trade" -> merchants.trade(player, profile);
+            case "gift" -> gift(player, profile, npc);
+            case "status" -> send(player, REPLY, profile, npc, "Orden: " + orderName(profile.getOrderType())
+                    + ". Puntos de ruta: " + profile.getRoutePoints().size()
+                    + ". Defensa: " + (profile.isCombatEnabled() ? "activada" : "desactivada")
+                    + ". Lealtad: " + Math.round(profile.getLoyalty()) + "/100.");
             case "follow" -> {
                 profile.setOwnerId(player.getUniqueId());
-                order(player, profile, npc, NpcOrderType.FOLLOW, player, text("respuestas.seguir", "¡Voy contigo!"));
+                order(player, profile, npc, NpcOrderType.FOLLOW, player.getLocation(), "respuestas.seguir", "¡Voy contigo!");
             }
-            case "stay" -> order(player, profile, npc, NpcOrderType.GUARD, npc,
-                    text("respuestas.quedarse", "Me quedo aquí."));
+            // Vigilar el sitio del jugador lo hace caminar hasta allí y quedarse.
+            case "come" -> order(player, profile, npc, NpcOrderType.GUARD, player.getLocation(), "respuestas.venir", "¡Ya voy!");
+            case "stay" -> order(player, profile, npc, NpcOrderType.GUARD, npc.getLocation(), "respuestas.quedarse", "Me quedo aquí.");
+            case "stop" -> order(player, profile, npc, NpcOrderType.IDLE, null, "respuestas.detener", "De acuerdo, paro.");
+            case "route_add" -> {
+                if (profile.getRoutePoints().size() >= MAX_ROUTE) {
+                    send(player, REPLY, profile, npc, "Ya tengo " + MAX_ROUTE + " puntos, no recuerdo más.");
+                } else {
+                    var here = player.getLocation();
+                    profile.addRoutePoint(new NpcRoutePoint(here.getWorld().getName(), here.getX(), here.getY(), here.getZ()));
+                    save();
+                    send(player, REPLY, profile, npc, "Anotado. Puntos de ruta: " + profile.getRoutePoints().size() + ".");
+                }
+            }
+            case "route_clear" -> {
+                profile.clearRoutePoints();
+                save();
+                send(player, REPLY, profile, npc, "Borré la ruta.");
+            }
+            case "patrol" -> {
+                if (profile.getRoutePoints().size() < 2) {
+                    send(player, REPLY, profile, npc, "Marca al menos 2 puntos de ruta primero.");
+                } else {
+                    order(player, profile, npc, NpcOrderType.PATROL, npc.getLocation(), "respuestas.patrullar", "Empiezo la ronda.");
+                }
+            }
+            case "defend" -> {
+                profile.setCombatEnabled(!profile.isCombatEnabled());
+                save();
+                send(player, REPLY, profile, npc, profile.isCombatEnabled()
+                        ? "Atacaré a los monstruos cercanos." : "Dejo de pelear.");
+            }
             default -> custom(profile, action).ifPresent(command -> player.performCommand(command));
         }
     }
 
-    private void order(Player player, NpcProfile profile, Entity npc, NpcOrderType type, Entity point, String answer) {
-        orders.issue(profile, type, point.getLocation());
+    /** Entrega una unidad del objeto de la mano, solo si está en la lista de regalos. */
+    private void gift(Player player, NpcProfile profile, Entity npc) {
+        ItemStack held = player.getInventory().getItemInMainHand();
+        int value = held.isEmpty() ? 0 : texts.getInt("regalos." + held.getType().name(), 0);
+        // Los objetos con nombre propio, encantados o con datos no se aceptan para no perderlos por error.
+        if (value <= 0 || held.hasItemMeta()) {
+            send(player, REPLY, profile, npc, text("respuestas.regalo_no",
+                    "Ten en la mano algo que me guste: pan, manzana, flor, pastel, esmeralda o diamante."));
+            return;
+        }
+        long wait = friendship.giftWait(player.getUniqueId(), profile.getId(),
+                texts.getInt("regalo_espera_minutos", 60));
+        if (wait > 0) {
+            send(player, REPLY, profile, npc, "Ya me diste un regalo hace poco. Vuelve en " + wait + " min.");
+            return;
+        }
+        held.setAmount(held.getAmount() - 1);
+        friendship.gift(player.getUniqueId(), profile.getId(), value);
+        send(player, REPLY, profile, npc, text("respuestas.regalo_si", "¡Muchas gracias, {jugador}!"));
+    }
+
+    private void save() {
         try {
             repository.save();
         } catch (IOException exception) {
-            plugin.getLogger().warning("No se pudo guardar la orden del NPC: " + exception.getMessage());
+            plugin.getLogger().warning("No se pudo guardar el NPC: " + exception.getMessage());
         }
-        send(player, REPLY, profile, npc, answer);
+    }
+
+    private void order(Player player, NpcProfile profile, Entity npc, NpcOrderType type, Location point,
+                       String answerPath, String fallback) {
+        orders.issue(profile, type, point);
+        save();
+        // Al detenerlo, que no siga caminando hacia el destino anterior.
+        if (type == NpcOrderType.IDLE && npc instanceof Mob mob) mob.getPathfinder().stopPathfinding();
+        send(player, REPLY, profile, npc, text(answerPath, fallback));
     }
 
     private List<Button> buttons(Player player, NpcProfile profile, Entity npc) {
         List<Button> result = new ArrayList<>();
-        result.add(new Button("talk", text("botones.hablar", "Hablar")));
-        if (merchants.canTrade(profile)) result.add(new Button("trade", text("botones.comerciar", "Comerciar")));
-        result.add(new Button("info", text("botones.info", "¿Quién eres?")));
+        result.add(new Button("talk", text("botones.hablar", "Hablar"), CHAT));
+        if (merchants.canTrade(profile)) result.add(new Button("trade", text("botones.comerciar", "Comerciar"), CHAT));
+        result.add(new Button("info", text("botones.info", "¿Quién eres?"), CHAT));
+        result.add(new Button("advice", text("botones.consejo", "Dame un consejo"), CHAT));
+        result.add(new Button("rumor", text("botones.rumores", "¿Qué se cuenta?"), CHAT));
+        result.add(new Button("story", text("botones.historia", "Tu historia"), CHAT));
+        result.add(new Button("secret", text("botones.secreto", "Un secreto"), CHAT));
         // Dar órdenes: el dueño del NPC, o un administrador si no tiene dueño.
         boolean mine = player.getUniqueId().equals(profile.getOwnerId())
                 || profile.getOwnerId() == null && player.hasPermission("aetherium.npc.admin");
         if (mine && npc instanceof Mob) {
-            result.add(new Button("follow", text("botones.seguir", "Sígueme")));
-            result.add(new Button("stay", text("botones.quedarse", "Quédate aquí")));
+            result.add(new Button("follow", text("botones.seguir", "Sígueme"), ORDERS));
+            result.add(new Button("come", text("botones.venir", "Ven aquí"), ORDERS));
+            result.add(new Button("stay", text("botones.quedarse", "Quédate aquí"), ORDERS));
+            result.add(new Button("stop", text("botones.detener", "Detente"), ORDERS));
+            result.add(new Button("route_add", text("botones.marcar_ruta", "Marcar punto"), ORDERS));
+            result.add(new Button("patrol", text("botones.patrullar", "Patrullar"), ORDERS));
+            result.add(new Button("route_clear", text("botones.borrar_ruta", "Borrar ruta"), ORDERS));
+            result.add(new Button("defend", profile.isCombatEnabled()
+                    ? text("botones.no_defender", "No pelear") : text("botones.defender", "Defender"), ORDERS));
         }
+        result.add(new Button("gift", text("botones.regalar", "Dar regalo"), MORE));
+        result.add(new Button("status", text("botones.estado", "Estado"), MORE));
         List<Map<?, ?>> extra = customList(profile);
         for (int i = 0; i < Math.min(MAX_CUSTOM, extra.size()); i++) {
-            if (extra.get(i).get("texto") instanceof String label) result.add(new Button("c" + i, label));
+            if (extra.get(i).get("texto") instanceof String label) result.add(new Button("c" + i, label, MORE));
         }
         return result;
     }
@@ -221,6 +325,20 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         return lines.isEmpty() ? "Hola." : lines.get((int) (Math.random() * lines.size()));
     }
 
+    private String random(NpcProfile profile, String field) {
+        List<String> lines = lines(profile, field);
+        return lines.isEmpty() ? "..." : lines.get((int) (Math.random() * lines.size()));
+    }
+
+    private static String orderName(NpcOrderType type) {
+        return switch (type) {
+            case FOLLOW -> "seguirte";
+            case GUARD -> "vigilar un sitio";
+            case PATROL -> "patrullar";
+            case IDLE -> "ninguna";
+        };
+    }
+
     private String text(String path, String fallback) {
         return texts.getString(path, fallback);
     }
@@ -249,6 +367,8 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
             out.writeInt(0);
             for (int i = 0; i < 4; i++) out.writeUTF("");
             out.writeByte(0);
+            out.writeUTF("");
+            out.writeByte(0);
             out.flush();
             player.sendPluginMessage(plugin, DIALOGUE_CHANNEL, bytes.toByteArray());
         } catch (IOException exception) {
@@ -270,10 +390,14 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
             out.writeUTF(cut(profile.getName(), 48));
             out.writeUTF(cut(profile.getProfession().displayName(), 48));
             out.writeUTF(cut(line.replace("{jugador}", player.getName()), 600));
+            int points = friendship.points(player.getUniqueId(), profile.getId());
+            out.writeByte(points);
+            out.writeUTF(NpcFriendship.level(points));
             out.writeByte(buttons.size());
             for (Button button : buttons) {
                 out.writeUTF(button.id());
                 out.writeUTF(cut(button.label(), 32));
+                out.writeByte(button.tab());
             }
             out.flush();
             player.sendPluginMessage(plugin, DIALOGUE_CHANNEL, bytes.toByteArray());

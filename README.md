@@ -1,5 +1,11 @@
 # AETHERIUM NPC LIFE
 
+## v1.13.0 — Más acciones y amistad
+- Requiere AETHERIUM Visual 0.9.18.
+- Pestañas Charlar, Órdenes y Más, con lista desplazable.
+- Consejos, rumores, historia y secretos; órdenes de venir, detenerse, ruta, patrulla y defensa.
+- Amistad por jugador (0–100) que sube con regalos y con la primera charla del día (`amistad.yml`).
+
 ## v1.12.0 — Diálogos con interfaz
 - Con el mod AETHERIUM Visual 0.9.17, el clic derecho sobre un NPC abre una conversación: imagen a la izquierda, chat a la derecha y botones de acción debajo.
 - Textos y botones propios en `dialogos.yml` (`/aenpc dialogos` lo recarga).

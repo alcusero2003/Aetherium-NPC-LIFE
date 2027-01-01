@@ -15,10 +15,39 @@ botones:
   info: "¿Quién eres?"
   seguir: "Sígueme"
   quedarse: "Quédate aquí"
+  consejo: "Dame un consejo"
+  rumores: "¿Qué se cuenta?"
+  historia: "Tu historia"
+  secreto: "Un secreto"
+  venir: "Ven aquí"
+  detener: "Detente"
+  marcar_ruta: "Marcar punto"
+  patrullar: "Patrullar"
+  borrar_ruta: "Borrar ruta"
+  defender: "Defender"
+  no_defender: "No pelear"
+  regalar: "Dar regalo"
+  estado: "Estado"
+
+# Objetos que aceptan como regalo y cuánta amistad dan. Se entrega UNO del que se tenga en la mano.
+regalos:
+  BREAD: 3
+  APPLE: 3
+  POPPY: 4
+  CAKE: 10
+  EMERALD: 8
+  DIAMOND: 15
+regalo_espera_minutos: 60
 
 respuestas:
   seguir: "¡Voy contigo!"
   quedarse: "Me quedo aquí."
+  venir: "¡Ya voy!"
+  detener: "De acuerdo, paro."
+  patrullar: "Empiezo la ronda."
+  sin_confianza: "Aún no nos conocemos lo suficiente."
+  regalo_si: "¡Muchas gracias, {jugador}!"
+  regalo_no: "Ten en la mano algo que me guste: pan, manzana, flor, pastel, esmeralda o diamante."
 
 general:
   saludos:
@@ -26,6 +55,16 @@ general:
   frases:
     - "Estas tierras guardan muchas historias."
     - "Que tengas un buen viaje."
+  consejos:
+    - "Lleva siempre comida antes de salir de viaje."
+    - "Una cama a tiempo ahorra muchos sustos."
+  rumores:
+    - "Dicen que de noche se oyen ruidos bajo las colinas."
+    - "Un viajero contó que vio luces sobre el bosque."
+  historia:
+    - "Llegué aquí hace tiempo y decidí quedarme."
+  secretos:
+    - "Nunca se lo conté a nadie: sueño con viajar más allá del horizonte."
 
 por_profesion:
   MERCHANT:
@@ -40,7 +79,9 @@ por_profesion:
       - "Un buen acero se templa con paciencia."
 
 # Ajustes propios de un NPC (por su nombre). Todo es opcional.
-# "botones" agrega hasta 4 botones; el comando lo ejecuta el jugador con sus permisos.
+# Puede definir saludos, frases, consejos, rumores, historia y secretos.
+# "Un secreto" solo se cuenta a partir de 50 de amistad.
+# "botones" agrega hasta 8 botones en la pestaña Más; el comando lo ejecuta el jugador con sus permisos.
 npcs: {}
 #  Aelyra:
 #    imagen: aelyra
