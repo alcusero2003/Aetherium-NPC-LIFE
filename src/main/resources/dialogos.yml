@@ -1,0 +1,52 @@
+# Conversaciones de los NPC (se ven con el mod AETHERIUM Visual).
+# Tras cambiar este archivo: /aenpc dialogos
+#
+# IMAGEN de cada NPC (lado izquierdo de la pantalla):
+#   plugins/AETHERIUM-Control/imagenes/npc/<nombre>.png
+# El nombre va en minúsculas, sin acentos y con _ en vez de espacios: "Don José" -> don_jose.png
+# Después ejecuta /aetheriumcontrol reload. Mientras no haya imagen se ve el personaje.
+#
+# En las frases, {jugador} se cambia por el nombre del jugador.
+activado: true
+
+botones:
+  hablar: "Hablar"
+  comerciar: "Comerciar"
+  info: "¿Quién eres?"
+  seguir: "Sígueme"
+  quedarse: "Quédate aquí"
+
+respuestas:
+  seguir: "¡Voy contigo!"
+  quedarse: "Me quedo aquí."
+
+general:
+  saludos:
+    - "Hola, {jugador}. ¿En qué puedo ayudarte?"
+  frases:
+    - "Estas tierras guardan muchas historias."
+    - "Que tengas un buen viaje."
+
+por_profesion:
+  MERCHANT:
+    saludos:
+      - "¡Bienvenido, {jugador}! Echa un vistazo a mi mercancía."
+    frases:
+      - "Los precios cambian según las existencias."
+  BLACKSMITH:
+    saludos:
+      - "El fuego de la forja está listo, {jugador}."
+    frases:
+      - "Un buen acero se templa con paciencia."
+
+# Ajustes propios de un NPC (por su nombre). Todo es opcional.
+# "botones" agrega hasta 4 botones; el comando lo ejecuta el jugador con sus permisos.
+npcs: {}
+#  Aelyra:
+#    imagen: aelyra
+#    saludos:
+#      - "¡Qué alegría verte, {jugador}!"
+#    frases:
+#      - "Las estrellas brillan especialmente esta noche."
+#    botones:
+#      - { texto: "Ir al inicio", comando: "spawn" }

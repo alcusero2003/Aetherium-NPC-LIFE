@@ -1,5 +1,11 @@
 # AETHERIUM NPC LIFE
 
+## v1.12.0 — Diálogos con interfaz
+- Con el mod AETHERIUM Visual 0.9.17, el clic derecho sobre un NPC abre una conversación: imagen a la izquierda, chat a la derecha y botones de acción debajo.
+- Textos y botones propios en `dialogos.yml` (`/aenpc dialogos` lo recarga).
+- Imágenes: `plugins/AETHERIUM-Control/imagenes/npc/<nombre>.png` (requiere AETHERIUM-Control 0.9.17).
+- Sin el mod, el clic derecho funciona como antes.
+
 ## v1.5.0 — IA de mando estratégico
 - Se añade `StrategicCommandService`, una IA propia basada en reglas, sin API externa ni servicio de pago.
 - Cada unidad puede activar o desactivar su mando estratégico de forma independiente; queda persistido en YAML.

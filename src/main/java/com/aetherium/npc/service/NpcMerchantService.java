@@ -49,6 +49,7 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
     private final Map<UUID, ShopSession> sessions = new ConcurrentHashMap<>();
     private volatile Object provider;
     private volatile Class<?> apiType;
+    private java.util.function.Predicate<Player> dialogue = player -> false;
 
     private record ShopSession(String shopId, UUID npcEntityId, String worldId, long expiresAt) { }
     private record ResolvedShop(String shopId, String worldId) { }
@@ -65,6 +66,8 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
     }
 
     @EventHandler public void onMerchantInteract(PlayerInteractEntityEvent event) {
+        // Con el mod Visual el mercado se abre desde el botón "Comerciar" del diálogo.
+        if (dialogue.test(event.getPlayer())) return;
         NpcProfile profile = repository.findByEntityId(event.getRightClicked().getUniqueId()).orElse(null);
         if (profile == null || profile.getProfession() != Profession.MERCHANT) return;
         ResolvedShop shop = resolveShop(profile);
@@ -78,6 +81,26 @@ public final class NpcMerchantService implements Listener, PluginMessageListener
         Player player = event.getPlayer();
         if (player.getListeningPluginChannels().contains(BUY_CHANNEL)) openFabricShop(player, profile, shop);
         else openShop(player, profile, shop);
+    }
+
+    boolean canTrade(NpcProfile profile) {
+        return profile.getProfession() == Profession.MERCHANT && resolveShop(profile) != null;
+    }
+
+    /** Abre el mercado desde el diálogo, con las mismas comprobaciones que el clic derecho. */
+    void trade(Player player, NpcProfile profile) {
+        ResolvedShop shop = resolveShop(profile);
+        if (shop == null) return;
+        if (shop.worldId() != null && !shop.worldId().isBlank()
+                && !shop.worldId().equalsIgnoreCase(player.getWorld().getName())) {
+            player.sendMessage(ChatColor.RED + "Este mercado pertenece al mundo " + shop.worldId() + ".");
+            return;
+        }
+        openShop(player, profile, shop);
+    }
+
+    public void setDialogue(java.util.function.Predicate<Player> handles) {
+        this.dialogue = handles;
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {

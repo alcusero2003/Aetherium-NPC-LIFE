@@ -44,6 +44,7 @@ public final class NpcCommand implements CommandExecutor {
             case "quality"->setRank(sender,args,"quality");case "ranks"->ranks(sender,args);case "role"->setRole(sender,args);case "faction"->setText(sender,args,true);
             case "unit"->setText(sender,args,false);case "campaign"->campaign(sender,args);case "order"->order(sender,args);case "route"->route(sender,args);case "formation"->formation(sender,args);case "tactics"->tactics(sender,args);case "combat"->combat(sender,args);case "battle"->battle(sender,args);case "strategy"->strategy(sender,args);
             case "merchant"->merchant(sender,args);
+            case "dialogos"->{plugin.getDialogueService().reload();sender.sendMessage(ChatColor.GREEN+"dialogos.yml recargado.");}
             default->help(sender);
         }return true;
     }

@@ -31,6 +31,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     private AelyraWelcomeService aelyraWelcomeService;
     private com.aetherium.npc.service.NpcMerchantService merchantService;
     private AetheriumCoreLink coreLink;
+    private com.aetherium.npc.service.NpcDialogueService dialogueService;
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -58,6 +59,9 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
                 new NpcCommand(this, npcRepository, npcEntityService, progressionService, orderService, militaryUnitService, combatService, campaignService, strategicCommandService));
         merchantService = new com.aetherium.npc.service.NpcMerchantService(this, npcRepository);
         getServer().getPluginManager().registerEvents(merchantService, this);
+        dialogueService = new com.aetherium.npc.service.NpcDialogueService(this, npcRepository, orderService, merchantService);
+        merchantService.setDialogue(dialogueService::handles);
+        getServer().getPluginManager().registerEvents(dialogueService, this);
         aelyraWelcomeService = new AelyraWelcomeService(this, npcRepository);
         getServer().getPluginManager().registerEvents(aelyraWelcomeService, this);
         orderService.start();
@@ -85,6 +89,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
         }
         if (coreLink != null) coreLink.close();
     }
+    public com.aetherium.npc.service.NpcDialogueService getDialogueService() { return dialogueService; }
     public NpcRepository getNpcRepository() { return npcRepository; }
     public NpcEntityService getNpcEntityService() { return npcEntityService; }
 }
