@@ -287,7 +287,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         String text;
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(message))) {
             if (in.readUnsignedByte() != PROTOCOL) return;
-            text = in.readUTF().replace("§", "").replaceAll("\p{Cntrl}", " ").trim();
+            text = in.readUTF().replace("§", "").replaceAll("\\p{Cntrl}", " ").trim();
         } catch (IOException exception) {
             return;
         }
