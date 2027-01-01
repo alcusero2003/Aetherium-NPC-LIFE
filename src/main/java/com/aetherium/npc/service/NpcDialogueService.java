@@ -44,6 +44,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
     private static final int PROTOCOL = 1;
     private static final int OPEN = 0;
     private static final int REPLY = 1;
+    private static final int CLOSE = 2;
     private static final int MAX_CUSTOM = 4;
 
     private static final class Session {
@@ -125,6 +126,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         if (npc == null || !npc.isValid() || !npc.getWorld().equals(player.getWorld())
                 || npc.getLocation().distanceSquared(player.getLocation()) > 64.0) {
             sessions.remove(player.getUniqueId());
+            close(player);
             player.sendMessage(ChatColor.GRAY + "Te alejaste demasiado para seguir hablando.");
             return;
         }
@@ -139,7 +141,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
             }
             case "info" -> send(player, REPLY, profile, npc, "Soy " + profile.getName() + ". Profesión: "
                     + profile.getProfession().displayName() + ". Rango: " + readable(profile.getProfessionalRank())
-                    + ". Calidad: " + readable(profile.getQualityRank()) + ". Facción: " + readable(profile.getFaction()) + ".");
+                    + ". Calidad: " + profile.getQualityRank().replace('_', ' ') + ". Facción: " + readable(profile.getFaction()) + ".");
             case "trade" -> merchants.trade(player, profile);
             case "follow" -> {
                 profile.setOwnerId(player.getUniqueId());
@@ -235,6 +237,23 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
 
     private static String cut(String value, int max) {
         return value.length() > max ? value.substring(0, max) : value;
+    }
+
+    /** Cierra la ventana del cliente: mismo formato, sin contenido. */
+    private void close(Player player) {
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            out.writeByte(PROTOCOL);
+            out.writeByte(CLOSE);
+            out.writeInt(0);
+            for (int i = 0; i < 4; i++) out.writeUTF("");
+            out.writeByte(0);
+            out.flush();
+            player.sendPluginMessage(plugin, DIALOGUE_CHANNEL, bytes.toByteArray());
+        } catch (IOException exception) {
+            plugin.getLogger().warning("No se pudo cerrar el diálogo de " + player.getName());
+        }
     }
 
     private void send(Player player, int mode, NpcProfile profile, Entity npc, String line) {
