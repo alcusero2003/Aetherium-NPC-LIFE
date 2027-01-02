@@ -7,6 +7,12 @@
 # Después ejecuta /aetheriumcontrol reload. Mientras no haya imagen se ve el personaje.
 activado: true
 
+# Aldeanos comunes: agachado + clic derecho para conversar (el clic normal comercia como siempre).
+# Al contratarlos reciben órdenes; al despedirlos vuelven a ser comunes.
+aldeanos:
+  conversar: true
+  nombres: [Bruno, Lucía, Mateo, Elena, Tobías, Irene, Simón, Nora, Ramiro, Alba, Fausto, Greta]
+
 contratar:
   # Precio en AC. Se paga con AetheriumEconomy y va a la cuenta del propio NPC. 0 = gratis.
   precio: 500

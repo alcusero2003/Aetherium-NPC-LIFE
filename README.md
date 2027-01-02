@@ -1,5 +1,10 @@
 # AETHERIUM NPC LIFE
 
+## v1.15.0
+- Los NPC recuerdan las charlas tras reiniciar (`memoria.yml`).
+- Los aldeanos comunes conversan con agachado + clic derecho y se pueden contratar; el clic normal no cambia.
+- No requiere actualizar AETHERIUM Visual (sirve 0.9.19).
+
 ## v1.14.0 — Conversación libre con IA
 - Requiere AETHERIUM Visual 0.9.19.
 - El jugador escribe lo que quiera y el NPC responde con el modelo configurado en `ia.yml` (API compatible con OpenAI; Ollama local o un servicio externo).

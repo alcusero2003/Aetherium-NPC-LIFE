@@ -80,6 +80,7 @@ public final class NpcRepository {
         }
     }
     public void add(NpcProfile p){profiles.put(p.getId(),p);}
+    public void remove(UUID id){profiles.remove(id);new File(folder,id+".yml").delete();}
     public Optional<NpcProfile> find(UUID id){return Optional.ofNullable(profiles.get(id));}
     public Optional<NpcProfile> findByEntityId(UUID entityId){return profiles.values().stream().filter(p->entityId.equals(p.getEntityId())).findFirst();}
     public Collection<NpcProfile> all(){return profiles.values();}

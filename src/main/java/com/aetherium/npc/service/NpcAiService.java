@@ -37,17 +37,51 @@ final class NpcAiService {
     private final Map<UUID, Usage> usage = new HashMap<>();
     private YamlConfiguration config;
     private int running;
+    private boolean unsaved;
 
     NpcAiService(AetheriumNpcPlugin plugin) {
         this.plugin = plugin;
         reload();
+        load();
+        Bukkit.getScheduler().runTaskTimer(plugin, this::save, 1200L, 1200L);
     }
 
     void reload() {
         File file = new File(plugin.getDataFolder(), "ia.yml");
         if (!file.exists()) plugin.saveResource("ia.yml", false);
         config = YamlConfiguration.loadConfiguration(file);
-        history.clear();
+    }
+
+    private File memoryFile() {
+        return new File(plugin.getDataFolder(), "memoria.yml");
+    }
+
+    /** Las charlas recordadas sobreviven a los reinicios del servidor. */
+    private void load() {
+        YamlConfiguration data = YamlConfiguration.loadConfiguration(memoryFile());
+        for (String key : data.getKeys(false)) {
+            List<Turn> turns = new ArrayList<>();
+            for (Map<?, ?> turn : data.getMapList(key)) {
+                if (turn.get("rol") instanceof String role && turn.get("texto") instanceof String text)
+                    turns.add(new Turn(role, text));
+            }
+            history.put(key.replace('_', '/'), turns);
+        }
+    }
+
+    void save() {
+        if (!unsaved) return;
+        YamlConfiguration data = new YamlConfiguration();
+        history.forEach((key, turns) -> {
+            if (!turns.isEmpty()) data.set(key.replace('/', '_'),
+                    turns.stream().map(turn -> Map.of("rol", turn.role(), "texto", turn.content())).toList());
+        });
+        try {
+            data.save(memoryFile());
+            unsaved = false;
+        } catch (java.io.IOException exception) {
+            plugin.getLogger().warning("No se pudo guardar memoria.yml: " + exception.getMessage());
+        }
     }
 
     boolean enabled() {
@@ -143,6 +177,7 @@ final class NpcAiService {
                     turns.add(new Turn("assistant", result));
                     int keep = Math.max(0, config.getInt("memoria_mensajes", 12));
                     while (turns.size() > keep) turns.removeFirst();
+                    unsaved = true;
                 }
                 done.accept(result);
             });

@@ -76,6 +76,7 @@ public final class AetheriumNpcPlugin extends JavaPlugin {
     }
 
     @Override public void onDisable() {
+        if (dialogueService != null) dialogueService.shutdown();
         if (orderService != null) orderService.stop();
         if (combatService != null) combatService.stop();
         if (territoryAiService != null) territoryAiService.stop();

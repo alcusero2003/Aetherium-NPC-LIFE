@@ -3,6 +3,10 @@ package com.aetherium.npc.service;
 import com.aetherium.npc.AetheriumNpcPlugin;
 import com.aetherium.npc.model.MilitaryRole;
 import com.aetherium.npc.model.NpcOrderType;
+import com.aetherium.npc.model.Profession;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Villager;
+import org.bukkit.persistence.PersistentDataType;
 import com.aetherium.npc.model.NpcProfile;
 import com.aetherium.npc.model.NpcRoutePoint;
 import com.aetherium.npc.storage.NpcRepository;
@@ -69,6 +73,8 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         private long lastAction;
         private long confirmDismiss;
         private boolean thinking;
+        /** Aldeano común (sin perfil guardado) con el que se está hablando. */
+        private NpcProfile visitor;
         private Session(UUID npcId) { this.npcId = npcId; }
     }
 
@@ -78,6 +84,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
     private final NpcRepository repository;
     private final NpcOrderService orders;
     private final NpcMerchantService merchants;
+    private final NamespacedKey naturalKey;
     private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
     private final NpcFriendship friendship;
     private final NpcAiService ai;
@@ -91,6 +98,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         this.repository = repository;
         this.orders = orders;
         this.merchants = merchants;
+        this.naturalKey = new NamespacedKey(plugin, "aldeano_natural");
         this.friendship = new NpcFriendship(plugin);
         this.ai = new NpcAiService(plugin);
         var messenger = plugin.getServer().getMessenger();
@@ -105,7 +113,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
     private void holdStill() {
         sessions.forEach((playerId, session) -> {
             Player player = Bukkit.getPlayer(playerId);
-            NpcProfile profile = repository.find(session.npcId).orElse(null);
+            NpcProfile profile = profile(session);
             if (player == null || profile == null || profile.getEntityId() == null) return;
             if (profile.getOrderType() != NpcOrderType.IDLE) return;
             if (Bukkit.getEntity(profile.getEntityId()) instanceof Mob mob && mob.getWorld().equals(player.getWorld())
@@ -138,12 +146,20 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
-        NpcProfile profile = repository.findByEntityId(event.getRightClicked().getUniqueId()).orElse(null);
-        if (profile == null || !handles(event.getPlayer())) return;
+        Entity clicked = event.getRightClicked();
+        Player player = event.getPlayer();
+        if (!handles(player)) return;
+        NpcProfile profile = repository.findByEntityId(clicked.getUniqueId()).orElse(null);
+        NpcProfile visitor = null;
+        // Un aldeano común (aunque esté contratado) solo conversa agachado: el clic normal sigue siendo el del juego.
+        if (profile == null || natural(clicked)) {
+            if (!(clicked instanceof Villager villager) || !wantsToTalk(player, villager, event.getHand())) return;
+            if (profile == null) profile = visitor = visitor(villager);
+        }
         event.setCancelled(true);
         if (event.getHand() != EquipmentSlot.HAND) return;
-        Player player = event.getPlayer();
         Session session = new Session(profile.getId());
+        session.visitor = visitor;
         sessions.put(player.getUniqueId(), session);
         friendship.talked(player.getUniqueId(), profile.getId());
         boolean greet = ai.enabled() && ai.greets() && ai.limit(player.getUniqueId()).isEmpty();
@@ -151,6 +167,50 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         send(player, OPEN, profile, event.getRightClicked(), "");
         if (greet) answer(player, session, profile, "(" + player.getName()
                 + " se acerca a hablarte. Salúdalo en una frase.)", false);
+    }
+
+    private boolean natural(Entity entity) {
+        return entity.getPersistentDataContainer().has(naturalKey, PersistentDataType.BYTE);
+    }
+
+    private boolean wantsToTalk(Player player, Villager villager, EquipmentSlot hand) {
+        if (!player.isSneaking() || !texts.getBoolean("aldeanos.conversar", true) || villager.hasMetadata("NPC")) return false;
+        // Con etiqueta, correa o huevo en la mano se respeta lo que hace el juego.
+        var held = player.getInventory().getItemInMainHand().getType();
+        return held != org.bukkit.Material.NAME_TAG && held != org.bukkit.Material.LEAD && !held.name().endsWith("_SPAWN_EGG");
+    }
+
+    /** Perfil temporal de un aldeano común; solo se guarda si alguien lo contrata. */
+    private NpcProfile visitor(Villager villager) {
+        String[] names = texts.getStringList("aldeanos.nombres").toArray(String[]::new);
+        String name = villager.getCustomName() != null ? villager.getCustomName()
+                : names.length == 0 ? "Aldeano" : names[Math.floorMod(villager.getUniqueId().hashCode(), names.length)];
+        Profession profession = switch (villager.getProfession().getKey().getKey()) {
+            case "farmer" -> Profession.FARMER;
+            case "armorer", "toolsmith", "weaponsmith" -> Profession.BLACKSMITH;
+            case "cleric" -> Profession.HEALER;
+            case "butcher" -> Profession.COOK;
+            case "mason" -> Profession.BUILDER;
+            case "cartographer" -> Profession.EXPLORER;
+            default -> Profession.NONE;
+        };
+        NpcProfile profile = new NpcProfile(villager.getUniqueId(), name, profession);
+        profile.setEntityId(villager.getUniqueId());
+        profile.setWorldName(villager.getWorld().getName());
+        var at = villager.getLocation();
+        profile.setX(at.getX());
+        profile.setY(at.getY());
+        profile.setZ(at.getZ());
+        return profile;
+    }
+
+    private NpcProfile profile(Session session) {
+        return repository.find(session.npcId).orElse(session.visitor);
+    }
+
+    /** Guarda lo conversado antes de apagar el plugin. */
+    public void shutdown() {
+        ai.save();
     }
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
@@ -180,7 +240,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         if (now - session.lastAction < 300L) return;
         session.lastAction = now;
 
-        NpcProfile profile = repository.find(session.npcId).orElse(null);
+        NpcProfile profile = profile(session);
         Entity npc = near(player, profile);
         if (npc == null) return;
         // Solo se aceptan los botones que este jugador tiene ahora mismo.
@@ -203,6 +263,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
                     profile.setMilitaryRole(MilitaryRole.UNASSIGNED);
                     profile.setMilitaryRank("SIN_RANGO");
                     order(player, profile, npc, NpcOrderType.IDLE, null, profile.getName() + " ya no trabaja para ti.");
+                    if (natural(npc)) release(session, profile, npc);
                 }
             }
             case "gift" -> gift(player, profile, npc);
@@ -293,7 +354,7 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
         }
         Session session = sessions.get(player.getUniqueId());
         if (session == null || text.isEmpty()) return;
-        NpcProfile profile = repository.find(session.npcId).orElse(null);
+        NpcProfile profile = profile(session);
         Entity npc = near(player, profile);
         if (npc == null) return;
         if (!ai.enabled()) {
@@ -400,11 +461,28 @@ public final class NpcDialogueService implements Listener, PluginMessageListener
 
     private void hired(UUID playerId, NpcProfile profile, long price) {
         hiring.remove(profile.getId());
+        if (repository.find(profile.getId()).isEmpty()) {
+            // Aldeano común: pasa a tener perfil para poder recibir órdenes.
+            Entity entity = Bukkit.getEntity(profile.getEntityId());
+            if (entity instanceof Villager villager) {
+                villager.getPersistentDataContainer().set(naturalKey, PersistentDataType.BYTE, (byte) 1);
+                villager.setPersistent(true);
+                villager.setRemoveWhenFarAway(false);
+            }
+            repository.add(profile);
+        }
         profile.setOwnerId(playerId);
         save();
         Player player = Bukkit.getPlayer(playerId);
         if (player != null) tell(player, profile, "Contrataste a " + profile.getName()
                 + (price > 0 ? " por " + price + " AC." : "."));
+    }
+
+    /** El aldeano despedido vuelve a ser uno común. */
+    private void release(Session session, NpcProfile profile, Entity npc) {
+        npc.getPersistentDataContainer().remove(naturalKey);
+        repository.remove(profile.getId());
+        session.visitor = profile;
     }
 
     /** Aviso en la ventana si sigue abierta con este NPC; si no, en el chat del juego. */
