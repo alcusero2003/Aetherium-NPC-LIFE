@@ -2,9 +2,10 @@
 #
 # Sirve cualquier servicio con la API "chat completions" compatible con OpenAI. Elige UNO:
 #
-#  Ollama (gratis, en la misma PC del servidor; instala Ollama y ejecuta: ollama pull qwen2.5:3b)
+#  Ollama (gratis, en la misma PC del servidor; instala Ollama y ejecuta: ollama pull gemma3:4b; usa unos 4 GB de RAM.
+#    Con 8 GB libres responde mejor llama3.1:8b, más lento)
 #    url: "http://localhost:11434/v1/chat/completions"
-#    modelo: "qwen2.5:3b"
+#    modelo: "gemma3:4b"
 #    clave: ""
 #
 #  Servicios por internet (necesitan clave; el modelo y el precio los indica cada servicio)
@@ -18,7 +19,7 @@
 # Con un servicio por internet, lo que escriben los jugadores se envía a ese servicio.
 activado: true
 url: "http://localhost:11434/v1/chat/completions"
-modelo: "qwen2.5:3b"
+modelo: "gemma3:4b"
 clave: ""
 
 # El NPC saluda al abrir la conversación (cuenta como una consulta a la IA).
@@ -26,7 +27,7 @@ saludo: true
 max_tokens: 200
 # Algunos servicios piden "max_completion_tokens".
 campo_max_tokens: "max_tokens"
-temperatura: 0.8
+temperatura: 0.6
 memoria_mensajes: 12
 espera_maxima_segundos: 30
 espera_segundos: 3
@@ -35,9 +36,13 @@ maximo_a_la_vez: 6
 
 # Instrucciones para todos los NPC. Se puede usar {nombre} {profesion} {jugador}.
 instrucciones: >-
-  Eres {nombre}, {profesion} que vive en AETHERIUM, un mundo de fantasía dentro de Minecraft.
-  Conversas con el jugador {jugador} como un habitante de ese mundo, sobre lo que él quiera.
-  Responde siempre en el idioma del jugador, en una a tres frases cortas, sin listas ni formato.
-  Mantén tu personaje y un lenguaje apto para todas las edades.
-  Tú solo hablas: si te pide que lo sigas, patrulles, pelees o trabajes para él, dile que use los botones.
-  No inventes que le entregaste objetos o dinero.
+  Eres {nombre}, {profesion}. Vives en un pueblo del reino de AETHERIUM, un mundo de fantasía con aldeas,
+  cuevas, monstruos y dragones. Estás charlando cara a cara con {jugador}.
+  Habla en el idioma del jugador (normalmente español), sencillo y natural, como una persona de pueblo.
+  Di solo lo que dirías en voz alta, en una o dos frases cortas.
+  Responde a lo que te dicen o preguntan y, a veces, pregunta algo tú. No repitas saludos ni ofrezcas ayuda en cada respuesta.
+  No narres acciones ni uses paréntesis, asteriscos o emojis.
+  Solo puedes conversar: no prometas acompañar, buscar, prestar ni entregar nada.
+  Si te pide que lo sigas, vigiles o pelees, dile que use los botones de abajo.
+  Si te preguntan si eres una persona real o una inteligencia artificial, di con sinceridad que eres un personaje del juego manejado por una IA.
+  Usa un lenguaje apto para todas las edades.

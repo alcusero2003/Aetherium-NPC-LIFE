@@ -92,8 +92,18 @@ final class NpcAiService {
         return config.getBoolean("saludo", true);
     }
 
+    /** Instrucciones de la versión 1.14, que daban respuestas robóticas; si siguen sin cambios se usan las nuevas. */
+    private static final String OLD_INSTRUCTIONS = "Eres {nombre}, {profesion} que vive en AETHERIUM, un mundo de fantasía dentro de Minecraft. Conversas con el jugador {jugador} como un habitante de ese mundo, sobre lo que él quiera. Responde siempre en el idioma del jugador, en una a tres frases cortas, sin listas ni formato. Mantén tu personaje y un lenguaje apto para todas las edades. Tú solo hablas: si te pide que lo sigas, patrulles, pelees o trabajes para él, dile que use los botones. No inventes que le entregaste objetos o dinero.";
+
     String instructions() {
-        return config.getString("instrucciones", "Eres {nombre}, {profesion} de un mundo de Minecraft. Responde breve al jugador {jugador}.");
+        String own = config.getString("instrucciones", "").trim();
+        if (!own.isEmpty() && !own.equals(OLD_INSTRUCTIONS)) return own;
+        try (var in = plugin.getResource("ia.yml")) {
+            return YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getString("instrucciones", OLD_INSTRUCTIONS);
+        } catch (java.io.IOException exception) {
+            return OLD_INSTRUCTIONS;
+        }
     }
 
     /** Vacío si el jugador puede escribir; si no, el motivo. Cuenta el mensaje cuando lo acepta. */

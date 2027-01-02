@@ -1,5 +1,9 @@
 # AETHERIUM NPC LIFE
 
+## v1.15.1
+- Nuevas instrucciones de conversación y modelo local recomendado `gemma3:4b` (o `llama3.1:8b`).
+- Un `ia.yml` ya creado conserva su `modelo`; cámbialo a mano.
+
 ## v1.15.0
 - Los NPC recuerdan las charlas tras reiniciar (`memoria.yml`).
 - Los aldeanos comunes conversan con agachado + clic derecho y se pueden contratar; el clic normal no cambia.
